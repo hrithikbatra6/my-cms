@@ -8,21 +8,3 @@
     "resolveJsonModule": true
   }
 }
-
-
-// This is the **base** TypeScript config. Each app will extend it and add its own settings on top. `"strict": true` is important — it turns on all of TypeScript's safety checks. This is what makes TypeScript actually useful rather than just JavaScript with optional types.
-
-// ---
-
-// ## What You've Built So Far
-// my-cms/
-//   apps/           ← empty for now, NestJS + Next.js go here next
-//   packages/
-//     shared-types/
-//       src/index.ts   ← your first shared interface
-//     module-registry/
-//       (empty for now)
-//   package.json       ← root workspace container
-//   pnpm-workspace.yaml ← tells pnpm about all packages
-//   turbo.json         ← tells Turborepo how to build everything
-//   tsconfig.json      ← base TypeScript config
