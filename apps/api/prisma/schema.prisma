@@ -1,0 +1,133 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+//  provider = "prisma-client"
+//  output   = "../generated/prisma"
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+// USERS AND ROLES
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  name      String
+  password  String
+  roles     UserRole[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Role {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  users       UserRole[]
+  permissions Permission[]
+  createdAt   DateTime     @default(now())
+}
+
+// Join table — a User can have many Roles, a Role can have many Users
+model UserRole {
+  userId String
+  roleId String
+  user   User   @relation(fields: [userId], references: [id])
+  role   Role   @relation(fields: [roleId], references: [id])
+
+  @@id([userId, roleId])  // composite primary key
+}
+
+model Permission {
+  id         String  @id @default(cuid())
+  action     String  // 'view' | 'edit' | 'manage'
+  resource   String  // 'page' | 'module' | 'user'
+  resourceId String? // null = applies to ALL of that resource type
+  roleId     String
+  role       Role    @relation(fields: [roleId], references: [id])
+}
+
+// ─── PAGES ───────────────────────────────────────────────
+
+model Page {
+  id         String       @id @default(cuid())
+  title      String
+  slug       String       @unique
+  status     PageStatus   @default(DRAFT)
+  publishAt  DateTime?
+  isTemplate Boolean      @default(false)
+  position   Int          @default(0)
+  
+  // Self-referential relationship — this is how hierarchy works
+  parentId   String?
+  parent     Page?        @relation("PageHierarchy", fields: [parentId], references: [id])
+  children   Page[]       @relation("PageHierarchy")
+
+  roles      PageRole[]
+  modules    PageModule[]
+
+  createdBy  String
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+}
+
+// Which roles can view this page
+model PageRole {
+  pageId String
+  roleId String
+  page   Page   @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id])
+
+  @@id([pageId, roleId])
+}
+
+// ─── MODULES ─────────────────────────────────────────────
+
+// An instance of a module placed on a page
+model PageModule {
+  id         String   @id @default(cuid())
+  pageId     String
+  moduleType String   // e.g. 'RichText', 'Navigation', 'Breadcrumb'
+  config     Json     // JSONB — each module stores its own config shape here
+  position   Int      @default(0)
+
+  page       Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  roles      PageModuleRole[]
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// Granular module-level RBAC
+model PageModuleRole {
+  moduleId String
+  roleId   String
+  module   PageModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  role     Role       @relation(fields: [roleId], references: [id])
+
+  @@id([moduleId, roleId])
+}
+
+// ─── AUDIT LOG ────────────────────────────────────────────
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  action     String   // e.g. 'PAGE_CREATED', 'MODULE_ADDED'
+  targetType String   // 'Page' | 'Module' | 'User'
+  targetId   String
+  diff       Json?    // before/after snapshot
+  createdAt  DateTime @default(now())
+}
