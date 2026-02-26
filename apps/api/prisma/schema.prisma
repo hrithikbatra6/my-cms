@@ -25,11 +25,13 @@ model User {
 }
 
 model Role {
-  id          String       @id @default(cuid())
-  name        String       @unique
+  id          String           @id @default(cuid())
+  name        String           @unique
   users       UserRole[]
   permissions Permission[]
-  createdAt   DateTime     @default(now())
+  pageRoles   PageRole[]        // ← add this
+  moduleRoles PageModuleRole[]  // ← add this
+  createdAt   DateTime         @default(now())
 }
 
 // Join table — a User can have many Roles, a Role can have many Users
