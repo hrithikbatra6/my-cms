@@ -13,19 +13,22 @@ exports.PagesService = void 0;
 exports.generateSlug = generateSlug;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma/prisma.service");
+const audit_service_1 = require("../audit/audit.service");
 function generateSlug(title, parentSlug) {
     const base = title
         .toLowerCase()
         .trim()
-        .replace(/[^a-z0-9\s-]/g, '')
-        .replace(/\s+/g, '-')
-        .replace(/-+/g, '-');
+        .replace(/[^a-z0-9\s-]/g, "")
+        .replace(/\s+/g, "-")
+        .replace(/-+/g, "-");
     return parentSlug ? `${parentSlug}/${base}` : base;
 }
 let PagesService = class PagesService {
     prisma;
-    constructor(prisma) {
+    auditService;
+    constructor(prisma, auditService) {
         this.prisma = prisma;
+        this.auditService = auditService;
     }
     async getPageBySlug(slug, userRoles) {
         const page = await this.prisma.page.findUnique({
@@ -131,14 +134,22 @@ let PagesService = class PagesService {
             children: this.buildTree(pages, page.id, currentSlug, ancestorIds),
         }));
     }
-    async addModule(pageId, moduleType, config, position) {
+    async addModule(pageId, moduleType, config, position, userId) {
         await this.prisma.pageModule.updateMany({
             where: { pageId, position: { gte: position } },
             data: { position: { increment: 1 } },
         });
-        return this.prisma.pageModule.create({
+        const module = await this.prisma.pageModule.create({
             data: { pageId, moduleType, config, position },
         });
+        await this.auditService.log({
+            userId,
+            action: "MODULE_CREATED",
+            entityType: "module",
+            entityId: module.id,
+            metadata: { pageId, moduleType, position },
+        });
+        return module;
     }
     async updateModule(moduleId, config) {
         return this.prisma.pageModule.update({
@@ -146,7 +157,7 @@ let PagesService = class PagesService {
             data: { config },
         });
     }
-    async reorderModule(pageId, moduleId, direction) {
+    async reorderModule(pageId, moduleId, direction, userId) {
         const modules = await this.prisma.pageModule.findMany({
             where: { pageId },
             orderBy: { position: "asc" },
@@ -169,19 +180,25 @@ let PagesService = class PagesService {
                 data: { position: current.position },
             }),
         ]);
+        await this.auditService.log({
+            userId,
+            action: "MODULE_REORDERED",
+            entityType: "module",
+            entityId: moduleId,
+            metadata: { pageId, direction },
+        });
     }
     async createPage(data) {
         const existing = await this.prisma.page.findUnique({
             where: { slug: data.slug },
         });
-        if (existing) {
+        if (existing)
             throw new common_1.ConflictException(`Slug "${data.slug}" is already in use`);
-        }
         const siblings = await this.prisma.page.findMany({
             where: { parentId: data.parentId },
         });
         const position = siblings.length;
-        return this.prisma.page.create({
+        const page = await this.prisma.page.create({
             data: {
                 title: data.title,
                 slug: data.slug,
@@ -191,8 +208,16 @@ let PagesService = class PagesService {
                 createdBy: data.createdBy,
             },
         });
+        await this.auditService.log({
+            userId: data.createdBy,
+            action: "PAGE_CREATED",
+            entityType: "page",
+            entityId: page.id,
+            metadata: { title: page.title, slug: page.slug, status: page.status },
+        });
+        return page;
     }
-    async updatePage(pageId, data) {
+    async updatePage(pageId, data, userId) {
         if (data.slug) {
             const existing = await this.prisma.page.findUnique({
                 where: { slug: data.slug },
@@ -201,43 +226,61 @@ let PagesService = class PagesService {
                 throw new common_1.ConflictException(`Slug "${data.slug}" is already in use`);
             }
         }
-        return this.prisma.page.update({
-            where: { id: pageId },
-            data,
+        const page = await this.prisma.page.update({ where: { id: pageId }, data });
+        await this.auditService.log({
+            userId,
+            action: "PAGE_UPDATED",
+            entityType: "page",
+            entityId: pageId,
+            metadata: data,
         });
+        return page;
     }
-    async deletePage(pageId) {
+    async deletePage(pageId, userId) {
         try {
-            return await this.prisma.page.delete({
-                where: { id: pageId }
+            const page = await this.prisma.page.delete({ where: { id: pageId } });
+            await this.auditService.log({
+                userId,
+                action: "PAGE_DELETED",
+                entityType: "page",
+                entityId: pageId,
+                metadata: { title: page.title, slug: page.slug },
             });
+            return page;
         }
         catch (e) {
-            if (e?.code === 'P2025') {
-                throw new common_1.NotFoundException('Page not found or already deleted');
-            }
+            if (e?.code === "P2025")
+                throw new common_1.NotFoundException("Page not found or already deleted");
             throw e;
         }
     }
     async getPageRoles(pageId) {
         return this.prisma.pageRole.findMany({
             where: { pageId },
-            include: { role: true }
+            include: { role: true },
         });
     }
-    async setPageRoles(pageId, roleIds) {
+    async setPageRoles(pageId, roleIds, userId) {
         await this.prisma.$transaction([
             this.prisma.pageRole.deleteMany({ where: { pageId } }),
             this.prisma.pageRole.createMany({
-                data: roleIds.map(roleId => ({ pageId, roleId }))
-            })
+                data: roleIds.map((roleId) => ({ pageId, roleId })),
+            }),
         ]);
+        await this.auditService.log({
+            userId,
+            action: "PAGE_ROLES_UPDATED",
+            entityType: "page",
+            entityId: pageId,
+            metadata: { roleIds },
+        });
         return this.getPageRoles(pageId);
     }
 };
 exports.PagesService = PagesService;
 exports.PagesService = PagesService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService,
+        audit_service_1.AuditService])
 ], PagesService);
 //# sourceMappingURL=pages.service.js.map

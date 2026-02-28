@@ -1,8 +1,10 @@
 import { PrismaService } from "../prisma/prisma.service";
+import { AuditService } from "src/audit/audit.service";
 export declare function generateSlug(title: string, parentSlug?: string): string;
 export declare class PagesService {
     private prisma;
-    constructor(prisma: PrismaService);
+    private auditService;
+    constructor(prisma: PrismaService, auditService: AuditService);
     getPageBySlug(slug: string, userRoles: string[]): Promise<{
         id: string;
         title: string;
@@ -23,7 +25,7 @@ export declare class PagesService {
     private buildBreadcrumbs;
     getPageTree(userRoles: string[], currentSlug?: string): Promise<any[]>;
     private buildTree;
-    addModule(pageId: string, moduleType: string, config: any, position: number): Promise<{
+    addModule(pageId: string, moduleType: string, config: any, position: number, userId: string): Promise<{
         id: string;
         position: number;
         createdAt: Date;
@@ -41,7 +43,7 @@ export declare class PagesService {
         moduleType: string;
         config: import("@prisma/client/runtime/library").JsonValue;
     }>;
-    reorderModule(pageId: string, moduleId: string, direction: "up" | "down"): Promise<void>;
+    reorderModule(pageId: string, moduleId: string, direction: "up" | "down", userId: string): Promise<void>;
     createPage(data: {
         title: string;
         slug: string;
@@ -61,12 +63,7 @@ export declare class PagesService {
         createdAt: Date;
         updatedAt: Date;
     }>;
-    updatePage(pageId: string, data: {
-        title?: string;
-        slug?: string;
-        parentId?: string | null;
-        status?: "DRAFT" | "PUBLISHED";
-    }): Promise<{
+    updatePage(pageId: string, data: any, userId: string): Promise<{
         id: string;
         slug: string;
         title: string;
@@ -79,7 +76,7 @@ export declare class PagesService {
         createdAt: Date;
         updatedAt: Date;
     }>;
-    deletePage(pageId: string): Promise<{
+    deletePage(pageId: string, userId: string): Promise<{
         id: string;
         slug: string;
         title: string;
@@ -102,7 +99,7 @@ export declare class PagesService {
         pageId: string;
         roleId: string;
     })[]>;
-    setPageRoles(pageId: string, roleIds: string[]): Promise<({
+    setPageRoles(pageId: string, roleIds: string[], userId: string): Promise<({
         role: {
             id: string;
             createdAt: Date;

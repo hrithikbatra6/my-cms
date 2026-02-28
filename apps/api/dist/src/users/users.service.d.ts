@@ -1,7 +1,9 @@
 import { PrismaService } from '../prisma/prisma.service';
+import { AuditService } from 'src/audit/audit.service';
 export declare class UsersService {
     private prisma;
-    constructor(prisma: PrismaService);
+    private auditService;
+    constructor(prisma: PrismaService, auditService: AuditService);
     findAll(): Promise<{
         id: string;
         email: string;
@@ -23,6 +25,7 @@ export declare class UsersService {
         name: string;
         password: string;
         roleIds: string[];
+        actorId: string;
     }): Promise<{
         id: string;
         email: string;
@@ -39,7 +42,7 @@ export declare class UsersService {
             roleId: string;
         })[];
     }>;
-    updateUserRoles(userId: string, roleIds: string[]): Promise<{
+    updateUserRoles(userId: string, roleIds: string[], actorId: string): Promise<{
         id: string;
         email: string;
         name: string;
@@ -54,12 +57,5 @@ export declare class UsersService {
             roleId: string;
         })[];
     } | null>;
-    deleteUser(userId: string): Promise<{
-        id: string;
-        email: string;
-        name: string;
-        password: string;
-        createdAt: Date;
-        updatedAt: Date;
-    }>;
+    deleteUser(userId: string, actorId: string): Promise<void>;
 }

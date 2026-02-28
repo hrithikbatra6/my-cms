@@ -36,28 +36,25 @@ let PagesController = class PagesController {
             createdBy: req.user.id,
         });
     }
-    updatePage(id, body) {
+    updatePage(id, body, req) {
         return this.pagesService.updatePage(id, {
             title: body.title,
             slug: body.slug,
             parentId: body.parentId,
             status: body.status,
-        });
+        }, req.user.id);
     }
-    deletePage(id) {
-        return this.pagesService.deletePage(id);
+    deletePage(id, req) {
+        return this.pagesService.deletePage(id, req.user.id);
     }
-    addModule(pageId, body) {
-        return this.pagesService.addModule(pageId, body.moduleType, body.config, body.position);
+    addModule(pageId, body, req) {
+        return this.pagesService.addModule(pageId, body.moduleType, body.config, body.position, req.user.id);
     }
-    reorderModules(pageId, body) {
-        return this.pagesService.reorderModule(pageId, body.moduleId, body.direction);
+    reorderModules(pageId, body, req) {
+        return this.pagesService.reorderModule(pageId, body.moduleId, body.direction, req.user.id);
     }
-    getPageRoles(pageId) {
-        return this.pagesService.getPageRoles(pageId);
-    }
-    setPageRoles(pageId, body) {
-        return this.pagesService.setPageRoles(pageId, body.roleIds);
+    setPageRoles(pageId, body, req) {
+        return this.pagesService.setPageRoles(pageId, body.roleIds, req.user.id);
     }
     getPage(req) {
         const slug = req.url.replace("/api/pages/", "").split("?")[0];
@@ -83,55 +80,52 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], PagesController.prototype, "createPage", null);
 __decorate([
-    (0, common_1.Patch)(":id"),
-    (0, roles_decorator_1.Roles)("admin"),
-    __param(0, (0, common_1.Param)("id")),
+    (0, common_1.Patch)(':id'),
+    (0, roles_decorator_1.Roles)('admin'),
+    __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:paramtypes", [String, Object, Object]),
     __metadata("design:returntype", void 0)
 ], PagesController.prototype, "updatePage", null);
 __decorate([
-    (0, common_1.Delete)(":id"),
-    (0, roles_decorator_1.Roles)("admin"),
-    __param(0, (0, common_1.Param)("id")),
+    (0, common_1.Delete)(':id'),
+    (0, roles_decorator_1.Roles)('admin'),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], PagesController.prototype, "deletePage", null);
 __decorate([
-    (0, common_1.Post)(":pageId/modules"),
-    (0, roles_decorator_1.Roles)("admin"),
-    __param(0, (0, common_1.Param)("pageId")),
+    (0, common_1.Post)(':pageId/modules'),
+    (0, roles_decorator_1.Roles)('admin'),
+    __param(0, (0, common_1.Param)('pageId')),
     __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:paramtypes", [String, Object, Object]),
     __metadata("design:returntype", void 0)
 ], PagesController.prototype, "addModule", null);
 __decorate([
-    (0, common_1.Patch)(":pageId/modules/reorder"),
-    (0, roles_decorator_1.Roles)("admin"),
-    __param(0, (0, common_1.Param)("pageId")),
+    (0, common_1.Patch)(':pageId/modules/reorder'),
+    (0, roles_decorator_1.Roles)('admin'),
+    __param(0, (0, common_1.Param)('pageId')),
     __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:paramtypes", [String, Object, Object]),
     __metadata("design:returntype", void 0)
 ], PagesController.prototype, "reorderModules", null);
 __decorate([
-    (0, common_1.Get)(":pageId/roles"),
-    (0, roles_decorator_1.Roles)("admin"),
-    __param(0, (0, common_1.Param)("pageId")),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
-    __metadata("design:returntype", void 0)
-], PagesController.prototype, "getPageRoles", null);
-__decorate([
-    (0, common_1.Put)(":pageId/roles"),
-    (0, roles_decorator_1.Roles)("admin"),
-    __param(0, (0, common_1.Param)("pageId")),
+    (0, common_1.Put)(':pageId/roles'),
+    (0, roles_decorator_1.Roles)('admin'),
+    __param(0, (0, common_1.Param)('pageId')),
     __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:paramtypes", [String, Object, Object]),
     __metadata("design:returntype", void 0)
 ], PagesController.prototype, "setPageRoles", null);
 __decorate([

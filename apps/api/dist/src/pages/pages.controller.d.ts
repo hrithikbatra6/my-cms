@@ -16,7 +16,7 @@ export declare class PagesController {
         createdAt: Date;
         updatedAt: Date;
     }>;
-    updatePage(id: string, body: any): Promise<{
+    updatePage(id: string, body: any, req: any): Promise<{
         id: string;
         title: string;
         slug: string;
@@ -29,7 +29,7 @@ export declare class PagesController {
         createdAt: Date;
         updatedAt: Date;
     }>;
-    deletePage(id: string): Promise<{
+    deletePage(id: string, req: any): Promise<{
         id: string;
         title: string;
         slug: string;
@@ -42,7 +42,7 @@ export declare class PagesController {
         createdAt: Date;
         updatedAt: Date;
     }>;
-    addModule(pageId: string, body: any): Promise<{
+    addModule(pageId: string, body: any, req: any): Promise<{
         id: string;
         position: number;
         createdAt: Date;
@@ -51,18 +51,8 @@ export declare class PagesController {
         moduleType: string;
         config: import("@prisma/client/runtime/library").JsonValue;
     }>;
-    reorderModules(pageId: string, body: any): Promise<void>;
-    getPageRoles(pageId: string): Promise<({
-        role: {
-            id: string;
-            createdAt: Date;
-            name: string;
-        };
-    } & {
-        pageId: string;
-        roleId: string;
-    })[]>;
-    setPageRoles(pageId: string, body: any): Promise<({
+    reorderModules(pageId: string, body: any, req: any): Promise<void>;
+    setPageRoles(pageId: string, body: any, req: any): Promise<({
         role: {
             id: string;
             createdAt: Date;

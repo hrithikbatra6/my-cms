@@ -2,52 +2,45 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
+import { AuditService } from '../audit/audit.service'
 
 @Injectable()
 export class ModulesService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private auditService: AuditService,
+  ) {}
 
-  async updateModule(moduleId: string, config: any) {
-    return this.prisma.pageModule.update({
+  async updateModule(moduleId: string, config: any, userId: string) {
+    const module = await this.prisma.pageModule.update({
       where: { id: moduleId },
       data: { config }
     })
+
+    await this.auditService.log({
+      userId,
+      action: 'MODULE_UPDATED',
+      entityType: 'module',
+      entityId: moduleId,
+      metadata: { config },
+    })
+
+    return module
   }
 
-  async deleteModule(moduleId: string) {
-    return this.prisma.pageModule.delete({
+  async deleteModule(moduleId: string, userId: string) {
+    const module = await this.prisma.pageModule.delete({
       where: { id: moduleId }
     })
-  }
 
-  async reorderModule(pageId: string, moduleId: string, direction: 'up' | 'down') {
-    // Get all modules for this page ordered by position
-    const modules = await this.prisma.pageModule.findMany({
-      where: { pageId },
-      orderBy: { position: 'asc' }
+    await this.auditService.log({
+      userId,
+      action: 'MODULE_DELETED',
+      entityType: 'module',
+      entityId: moduleId,
+      metadata: { moduleType: module.moduleType, pageId: module.pageId },
     })
 
-    const currentIndex = modules.findIndex(m => m.id === moduleId)
-    if (currentIndex === -1) return
-
-    const swapIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1
-
-    // Guard against out of bounds
-    if (swapIndex < 0 || swapIndex >= modules.length) return
-
-    const current = modules[currentIndex]
-    const swap = modules[swapIndex]
-
-    // Swap positions in a transaction — both updates succeed or neither does
-    await this.prisma.$transaction([
-      this.prisma.pageModule.update({
-        where: { id: current.id },
-        data: { position: swap.position }
-      }),
-      this.prisma.pageModule.update({
-        where: { id: swap.id },
-        data: { position: current.position }
-      })
-    ])
+    return module
   }
 }

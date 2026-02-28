@@ -46,10 +46,13 @@ exports.UsersService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma/prisma.service");
 const bcrypt = __importStar(require("bcrypt"));
+const audit_service_1 = require("../audit/audit.service");
 let UsersService = class UsersService {
     prisma;
-    constructor(prisma) {
+    auditService;
+    constructor(prisma, auditService) {
         this.prisma = prisma;
+        this.auditService = auditService;
     }
     async findAll() {
         return this.prisma.user.findMany({
@@ -66,65 +69,69 @@ let UsersService = class UsersService {
         });
     }
     async createUser(data) {
-        const existing = await this.prisma.user.findUnique({
-            where: { email: data.email }
-        });
-        if (existing) {
+        const existing = await this.prisma.user.findUnique({ where: { email: data.email } });
+        if (existing)
             throw new common_1.ConflictException('A user with this email already exists');
-        }
         const hashedPassword = await bcrypt.hash(data.password, 10);
-        return this.prisma.user.create({
+        const user = await this.prisma.user.create({
             data: {
                 email: data.email,
                 name: data.name,
                 password: hashedPassword,
-                roles: {
-                    create: data.roleIds.map(roleId => ({ roleId }))
-                }
+                roles: { create: data.roleIds.map(roleId => ({ roleId })) }
             },
             select: {
-                id: true,
-                email: true,
-                name: true,
-                createdAt: true,
+                id: true, email: true, name: true, createdAt: true,
                 roles: { include: { role: true } }
             }
         });
-    }
-    async updateUserRoles(userId, roleIds) {
-        const user = await this.prisma.user.findUnique({
-            where: { id: userId }
+        await this.auditService.log({
+            userId: data.actorId,
+            action: 'USER_CREATED',
+            entityType: 'user',
+            entityId: user.id,
+            metadata: { email: user.email, name: user.name },
         });
+        return user;
+    }
+    async updateUserRoles(userId, roleIds, actorId) {
+        const user = await this.prisma.user.findUnique({ where: { id: userId } });
         if (!user)
             throw new common_1.NotFoundException('User not found');
         await this.prisma.$transaction([
             this.prisma.userRole.deleteMany({ where: { userId } }),
-            this.prisma.userRole.createMany({
-                data: roleIds.map(roleId => ({ userId, roleId }))
-            })
+            this.prisma.userRole.createMany({ data: roleIds.map(roleId => ({ userId, roleId })) })
         ]);
+        await this.auditService.log({
+            userId: actorId,
+            action: 'USER_ROLES_UPDATED',
+            entityType: 'user',
+            entityId: userId,
+            metadata: { roleIds },
+        });
         return this.prisma.user.findUnique({
             where: { id: userId },
-            select: {
-                id: true,
-                email: true,
-                name: true,
-                roles: { include: { role: true } }
-            }
+            select: { id: true, email: true, name: true, roles: { include: { role: true } } }
         });
     }
-    async deleteUser(userId) {
-        const user = await this.prisma.user.findUnique({
-            where: { id: userId }
-        });
+    async deleteUser(userId, actorId) {
+        const user = await this.prisma.user.findUnique({ where: { id: userId } });
         if (!user)
             throw new common_1.NotFoundException('User not found');
-        return this.prisma.user.delete({ where: { id: userId } });
+        await this.prisma.user.delete({ where: { id: userId } });
+        await this.auditService.log({
+            userId: actorId,
+            action: 'USER_DELETED',
+            entityType: 'user',
+            entityId: userId,
+            metadata: { email: user.email },
+        });
     }
 };
 exports.UsersService = UsersService;
 exports.UsersService = UsersService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService,
+        audit_service_1.AuditService])
 ], UsersService);
 //# sourceMappingURL=users.service.js.map

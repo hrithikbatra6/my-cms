@@ -12,50 +12,46 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ModulesService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma/prisma.service");
+const audit_service_1 = require("../audit/audit.service");
 let ModulesService = class ModulesService {
     prisma;
-    constructor(prisma) {
+    auditService;
+    constructor(prisma, auditService) {
         this.prisma = prisma;
+        this.auditService = auditService;
     }
-    async updateModule(moduleId, config) {
-        return this.prisma.pageModule.update({
+    async updateModule(moduleId, config, userId) {
+        const module = await this.prisma.pageModule.update({
             where: { id: moduleId },
             data: { config }
         });
+        await this.auditService.log({
+            userId,
+            action: 'MODULE_UPDATED',
+            entityType: 'module',
+            entityId: moduleId,
+            metadata: { config },
+        });
+        return module;
     }
-    async deleteModule(moduleId) {
-        return this.prisma.pageModule.delete({
+    async deleteModule(moduleId, userId) {
+        const module = await this.prisma.pageModule.delete({
             where: { id: moduleId }
         });
-    }
-    async reorderModule(pageId, moduleId, direction) {
-        const modules = await this.prisma.pageModule.findMany({
-            where: { pageId },
-            orderBy: { position: 'asc' }
+        await this.auditService.log({
+            userId,
+            action: 'MODULE_DELETED',
+            entityType: 'module',
+            entityId: moduleId,
+            metadata: { moduleType: module.moduleType, pageId: module.pageId },
         });
-        const currentIndex = modules.findIndex(m => m.id === moduleId);
-        if (currentIndex === -1)
-            return;
-        const swapIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
-        if (swapIndex < 0 || swapIndex >= modules.length)
-            return;
-        const current = modules[currentIndex];
-        const swap = modules[swapIndex];
-        await this.prisma.$transaction([
-            this.prisma.pageModule.update({
-                where: { id: current.id },
-                data: { position: swap.position }
-            }),
-            this.prisma.pageModule.update({
-                where: { id: swap.id },
-                data: { position: current.position }
-            })
-        ]);
+        return module;
     }
 };
 exports.ModulesService = ModulesService;
 exports.ModulesService = ModulesService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService,
+        audit_service_1.AuditService])
 ], ModulesService);
 //# sourceMappingURL=modules.service.js.map

@@ -23,11 +23,11 @@ let ModulesController = class ModulesController {
     constructor(modulesService) {
         this.modulesService = modulesService;
     }
-    updateModule(id, body) {
-        return this.modulesService.updateModule(id, body.config);
+    updateModule(id, body, req) {
+        return this.modulesService.updateModule(id, body.config, req.user.id);
     }
-    deleteModule(id) {
-        return this.modulesService.deleteModule(id);
+    deleteModule(id, req) {
+        return this.modulesService.deleteModule(id, req.user.id);
     }
 };
 exports.ModulesController = ModulesController;
@@ -36,16 +36,18 @@ __decorate([
     (0, roles_decorator_1.Roles)('admin'),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:paramtypes", [String, Object, Object]),
     __metadata("design:returntype", void 0)
 ], ModulesController.prototype, "updateModule", null);
 __decorate([
     (0, common_1.Delete)(':id'),
     (0, roles_decorator_1.Roles)('admin'),
     __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], ModulesController.prototype, "deleteModule", null);
 exports.ModulesController = ModulesController = __decorate([

@@ -44,54 +44,41 @@ export class PagesController {
     });
   }
 
-  @Patch(":id")
-  @Roles("admin")
-  updatePage(@Param("id") id: string, @Body() body: any) {
+  @Patch(':id')
+  @Roles('admin')
+  updatePage(@Param('id') id: string, @Body() body: any, @Request() req) {
     return this.pagesService.updatePage(id, {
       title: body.title,
       slug: body.slug,
       parentId: body.parentId,
       status: body.status,
-    });
+    }, req.user.id)
   }
 
-  @Delete(":id")
-  @Roles("admin")
-  deletePage(@Param("id") id: string) {
-    return this.pagesService.deletePage(id);
+  @Delete(':id')
+  @Roles('admin')
+  deletePage(@Param('id') id: string, @Request() req) {
+    return this.pagesService.deletePage(id, req.user.id)
   }
 
-  @Post(":pageId/modules")
-  @Roles("admin")
-  addModule(@Param("pageId") pageId: string, @Body() body: any) {
+  @Post(':pageId/modules')
+  @Roles('admin')
+  addModule(@Param('pageId') pageId: string, @Body() body: any, @Request() req) {
     return this.pagesService.addModule(
-      pageId,
-      body.moduleType,
-      body.config,
-      body.position,
-    );
+      pageId, body.moduleType, body.config, body.position, req.user.id
+    )
   }
 
-  @Patch(":pageId/modules/reorder")
-  @Roles("admin")
-  reorderModules(@Param("pageId") pageId: string, @Body() body: any) {
-    return this.pagesService.reorderModule(
-      pageId,
-      body.moduleId,
-      body.direction,
-    );
+  @Patch(':pageId/modules/reorder')
+  @Roles('admin')
+  reorderModules(@Param('pageId') pageId: string, @Body() body: any, @Request() req) {
+    return this.pagesService.reorderModule(pageId, body.moduleId, body.direction, req.user.id)
   }
 
-  @Get(":pageId/roles")
-  @Roles("admin")
-  getPageRoles(@Param("pageId") pageId: string) {
-    return this.pagesService.getPageRoles(pageId);
-  }
-
-  @Put(":pageId/roles")
-  @Roles("admin")
-  setPageRoles(@Param("pageId") pageId: string, @Body() body: any) {
-    return this.pagesService.setPageRoles(pageId, body.roleIds);
+  @Put(':pageId/roles')
+  @Roles('admin')
+  setPageRoles(@Param('pageId') pageId: string, @Body() body: any, @Request() req) {
+    return this.pagesService.setPageRoles(pageId, body.roleIds, req.user.id)
   }
 
   @Get("*")

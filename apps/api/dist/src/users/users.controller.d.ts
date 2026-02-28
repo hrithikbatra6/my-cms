@@ -1,4 +1,4 @@
-import { UsersService } from './users.service';
+import { UsersService } from "./users.service";
 export declare class UsersController {
     private usersService;
     constructor(usersService: UsersService);
@@ -18,7 +18,7 @@ export declare class UsersController {
             roleId: string;
         })[];
     }[]>;
-    createUser(body: any): Promise<{
+    createUser(body: any, req: any): Promise<{
         id: string;
         email: string;
         name: string;
@@ -34,7 +34,7 @@ export declare class UsersController {
             roleId: string;
         })[];
     }>;
-    updateRoles(id: string, body: any): Promise<{
+    updateRoles(id: string, body: any, req: any): Promise<{
         id: string;
         email: string;
         name: string;
@@ -49,12 +49,5 @@ export declare class UsersController {
             roleId: string;
         })[];
     } | null>;
-    deleteUser(id: string): Promise<{
-        id: string;
-        email: string;
-        name: string;
-        password: string;
-        createdAt: Date;
-        updatedAt: Date;
-    }>;
+    deleteUser(id: string, req: any): Promise<void>;
 }

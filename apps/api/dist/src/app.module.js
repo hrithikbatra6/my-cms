@@ -11,16 +11,18 @@ const common_1 = require("@nestjs/common");
 const prisma_module_1 = require("./prisma/prisma.module");
 const auth_module_1 = require("./auth/auth.module");
 const pages_module_1 = require("./pages/pages.module");
+const modules_module_1 = require("./modules/modules.module");
 const modules_controller_1 = require("./modules/modules.controller");
 const modules_service_1 = require("./modules/modules.service");
 const users_module_1 = require("./users/users.module");
 const roles_module_1 = require("./roles/roles.module");
+const audit_module_1 = require("./audit/audit.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
-        imports: [prisma_module_1.PrismaModule, auth_module_1.AuthModule, pages_module_1.PagesModule, users_module_1.UsersModule, roles_module_1.RolesModule],
+        imports: [prisma_module_1.PrismaModule, auth_module_1.AuthModule, pages_module_1.PagesModule, modules_module_1.ModulesModule, users_module_1.UsersModule, roles_module_1.RolesModule, audit_module_1.AuditModule],
         controllers: [modules_controller_1.ModulesController],
         providers: [modules_service_1.ModulesService],
     })
