@@ -3,9 +3,12 @@
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-import { Controller, Get, Post, Patch, Query, Body, Param, UseGuards, Request } from '@nestjs/common'
+import {
+  Controller, Get, Post, Patch, Delete,
+  Query, Body, Param, UseGuards, Request
+} from '@nestjs/common'
 import { AuthGuard } from '@nestjs/passport'
-import { PagesService } from './pages.service'
+import { PagesService, generateSlug } from './pages.service'
 import { RolesGuard } from '../auth/roles/roles.guard'
 import { Roles } from '../auth/roles.decorator'
 
@@ -19,6 +22,36 @@ export class PagesController {
     return this.pagesService.getPageTree(req.user.roles, slug)
   }
 
+  @Post()
+  @Roles('admin')
+  createPage(@Request() req, @Body() body: any) {
+    const slug = body.slug || generateSlug(body.title, body.parentSlug)
+    return this.pagesService.createPage({
+      title: body.title,
+      slug,
+      parentId: body.parentId || null,
+      status: body.status || 'DRAFT',
+      createdBy: req.user.id,
+    })
+  }
+
+  @Patch(':id')
+  @Roles('admin')
+  updatePage(@Param('id') id: string, @Body() body: any) {
+    return this.pagesService.updatePage(id, {
+      title: body.title,
+      slug: body.slug,
+      parentId: body.parentId,
+      status: body.status,
+    })
+  }
+
+  @Delete(':id')
+  @Roles('admin')
+  deletePage(@Param('id') id: string) {
+    return this.pagesService.deletePage(id)
+  }
+
   @Post(':pageId/modules')
   @Roles('admin')
   addModule(@Param('pageId') pageId: string, @Body() body: any) {
@@ -29,7 +62,7 @@ export class PagesController {
       body.position
     )
   }
-  
+
   @Patch(':pageId/modules/reorder')
   @Roles('admin')
   reorderModules(@Param('pageId') pageId: string, @Body() body: any) {

@@ -7,8 +7,22 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  ConflictException
 } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+
+export function generateSlug(title: string, parentSlug?: string): string {
+  const base = title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')  // remove special chars
+    .replace(/\s+/g, '-')           // spaces to hyphens
+    .replace(/-+/g, '-')            // collapse multiple hyphens
+
+  // If parent slug provided, prefix it
+  // e.g. parent='departments', title='Finance' → 'departments/finance'
+  return parentSlug ? `${parentSlug}/${base}` : base
+}
 
 @Injectable()
 export class PagesService {
@@ -166,30 +180,100 @@ export class PagesService {
       data: { config },
     });
   }
-  async reorderModule(pageId: string, moduleId: string, direction: 'up' | 'down') {
+  async reorderModule(
+    pageId: string,
+    moduleId: string,
+    direction: "up" | "down",
+  ) {
     const modules = await this.prisma.pageModule.findMany({
       where: { pageId },
-      orderBy: { position: 'asc' }
-    })
+      orderBy: { position: "asc" },
+    });
 
-    const currentIndex = modules.findIndex(m => m.id === moduleId)
-    if (currentIndex === -1) return
+    const currentIndex = modules.findIndex((m) => m.id === moduleId);
+    if (currentIndex === -1) return;
 
-    const swapIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1
-    if (swapIndex < 0 || swapIndex >= modules.length) return
+    const swapIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
+    if (swapIndex < 0 || swapIndex >= modules.length) return;
 
-    const current = modules[currentIndex]
-    const swap = modules[swapIndex]
+    const current = modules[currentIndex];
+    const swap = modules[swapIndex];
 
     await this.prisma.$transaction([
       this.prisma.pageModule.update({
         where: { id: current.id },
-        data: { position: swap.position }
+        data: { position: swap.position },
       }),
       this.prisma.pageModule.update({
         where: { id: swap.id },
-        data: { position: current.position }
-      })
-    ])
+        data: { position: current.position },
+      }),
+    ]);
+  }
+
+  async createPage(data: {
+    title: string;
+    slug: string;
+    parentId: string | null;
+    status: "DRAFT" | "PUBLISHED";
+    createdBy: string;
+  }) {
+    // Check slug is not already taken
+    const existing = await this.prisma.page.findUnique({
+      where: { slug: data.slug },
+    });
+    if (existing) {
+      throw new ConflictException(`Slug "${data.slug}" is already in use`);
+    }
+
+    // Get the next position at this level
+    const siblings = await this.prisma.page.findMany({
+      where: { parentId: data.parentId },
+    });
+    const position = siblings.length;
+
+    return this.prisma.page.create({
+      data: {
+        title: data.title,
+        slug: data.slug,
+        parentId: data.parentId,
+        status: data.status,
+        position,
+        createdBy: data.createdBy,
+      },
+    });
+  }
+
+  async updatePage(
+    pageId: string,
+    data: {
+      title?: string;
+      slug?: string;
+      parentId?: string | null;
+      status?: "DRAFT" | "PUBLISHED";
+    },
+  ) {
+    // If slug is changing check it's not taken by another page
+    if (data.slug) {
+      const existing = await this.prisma.page.findUnique({
+        where: { slug: data.slug },
+      });
+      if (existing && existing.id !== pageId) {
+        throw new ConflictException(`Slug "${data.slug}" is already in use`);
+      }
+    }
+
+    return this.prisma.page.update({
+      where: { id: pageId },
+      data,
+    });
+  }
+
+  async deletePage(pageId: string) {
+    // Prisma cascades deletion to PageModules and PageRoles
+    // via onDelete: Cascade in schema
+    return this.prisma.page.delete({
+      where: { id: pageId },
+    });
   }
 }

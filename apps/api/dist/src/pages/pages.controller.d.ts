@@ -3,6 +3,45 @@ export declare class PagesController {
     private pagesService;
     constructor(pagesService: PagesService);
     getTree(req: any, slug?: string): Promise<any[]>;
+    createPage(req: any, body: any): Promise<{
+        id: string;
+        title: string;
+        slug: string;
+        status: import("@prisma/client").$Enums.PageStatus;
+        publishAt: Date | null;
+        isTemplate: boolean;
+        position: number;
+        parentId: string | null;
+        createdBy: string;
+        createdAt: Date;
+        updatedAt: Date;
+    }>;
+    updatePage(id: string, body: any): Promise<{
+        id: string;
+        title: string;
+        slug: string;
+        status: import("@prisma/client").$Enums.PageStatus;
+        publishAt: Date | null;
+        isTemplate: boolean;
+        position: number;
+        parentId: string | null;
+        createdBy: string;
+        createdAt: Date;
+        updatedAt: Date;
+    }>;
+    deletePage(id: string): Promise<{
+        id: string;
+        title: string;
+        slug: string;
+        status: import("@prisma/client").$Enums.PageStatus;
+        publishAt: Date | null;
+        isTemplate: boolean;
+        position: number;
+        parentId: string | null;
+        createdBy: string;
+        createdAt: Date;
+        updatedAt: Date;
+    }>;
     addModule(pageId: string, body: any): Promise<{
         id: string;
         position: number;

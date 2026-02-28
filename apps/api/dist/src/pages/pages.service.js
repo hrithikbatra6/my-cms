@@ -10,8 +10,18 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PagesService = void 0;
+exports.generateSlug = generateSlug;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma/prisma.service");
+function generateSlug(title, parentSlug) {
+    const base = title
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-');
+    return parentSlug ? `${parentSlug}/${base}` : base;
+}
 let PagesService = class PagesService {
     prisma;
     constructor(prisma) {
@@ -139,12 +149,12 @@ let PagesService = class PagesService {
     async reorderModule(pageId, moduleId, direction) {
         const modules = await this.prisma.pageModule.findMany({
             where: { pageId },
-            orderBy: { position: 'asc' }
+            orderBy: { position: "asc" },
         });
-        const currentIndex = modules.findIndex(m => m.id === moduleId);
+        const currentIndex = modules.findIndex((m) => m.id === moduleId);
         if (currentIndex === -1)
             return;
-        const swapIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+        const swapIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
         if (swapIndex < 0 || swapIndex >= modules.length)
             return;
         const current = modules[currentIndex];
@@ -152,13 +162,54 @@ let PagesService = class PagesService {
         await this.prisma.$transaction([
             this.prisma.pageModule.update({
                 where: { id: current.id },
-                data: { position: swap.position }
+                data: { position: swap.position },
             }),
             this.prisma.pageModule.update({
                 where: { id: swap.id },
-                data: { position: current.position }
-            })
+                data: { position: current.position },
+            }),
         ]);
+    }
+    async createPage(data) {
+        const existing = await this.prisma.page.findUnique({
+            where: { slug: data.slug },
+        });
+        if (existing) {
+            throw new common_1.ConflictException(`Slug "${data.slug}" is already in use`);
+        }
+        const siblings = await this.prisma.page.findMany({
+            where: { parentId: data.parentId },
+        });
+        const position = siblings.length;
+        return this.prisma.page.create({
+            data: {
+                title: data.title,
+                slug: data.slug,
+                parentId: data.parentId,
+                status: data.status,
+                position,
+                createdBy: data.createdBy,
+            },
+        });
+    }
+    async updatePage(pageId, data) {
+        if (data.slug) {
+            const existing = await this.prisma.page.findUnique({
+                where: { slug: data.slug },
+            });
+            if (existing && existing.id !== pageId) {
+                throw new common_1.ConflictException(`Slug "${data.slug}" is already in use`);
+            }
+        }
+        return this.prisma.page.update({
+            where: { id: pageId },
+            data,
+        });
+    }
+    async deletePage(pageId) {
+        return this.prisma.page.delete({
+            where: { id: pageId },
+        });
     }
 };
 exports.PagesService = PagesService;

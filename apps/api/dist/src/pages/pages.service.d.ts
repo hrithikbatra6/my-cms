@@ -1,4 +1,5 @@
 import { PrismaService } from "../prisma/prisma.service";
+export declare function generateSlug(title: string, parentSlug?: string): string;
 export declare class PagesService {
     private prisma;
     constructor(prisma: PrismaService);
@@ -40,5 +41,55 @@ export declare class PagesService {
         moduleType: string;
         config: import("@prisma/client/runtime/library").JsonValue;
     }>;
-    reorderModule(pageId: string, moduleId: string, direction: 'up' | 'down'): Promise<void>;
+    reorderModule(pageId: string, moduleId: string, direction: "up" | "down"): Promise<void>;
+    createPage(data: {
+        title: string;
+        slug: string;
+        parentId: string | null;
+        status: "DRAFT" | "PUBLISHED";
+        createdBy: string;
+    }): Promise<{
+        id: string;
+        slug: string;
+        title: string;
+        status: import("@prisma/client").$Enums.PageStatus;
+        publishAt: Date | null;
+        isTemplate: boolean;
+        position: number;
+        parentId: string | null;
+        createdBy: string;
+        createdAt: Date;
+        updatedAt: Date;
+    }>;
+    updatePage(pageId: string, data: {
+        title?: string;
+        slug?: string;
+        parentId?: string | null;
+        status?: "DRAFT" | "PUBLISHED";
+    }): Promise<{
+        id: string;
+        slug: string;
+        title: string;
+        status: import("@prisma/client").$Enums.PageStatus;
+        publishAt: Date | null;
+        isTemplate: boolean;
+        position: number;
+        parentId: string | null;
+        createdBy: string;
+        createdAt: Date;
+        updatedAt: Date;
+    }>;
+    deletePage(pageId: string): Promise<{
+        id: string;
+        slug: string;
+        title: string;
+        status: import("@prisma/client").$Enums.PageStatus;
+        publishAt: Date | null;
+        isTemplate: boolean;
+        position: number;
+        parentId: string | null;
+        createdBy: string;
+        createdAt: Date;
+        updatedAt: Date;
+    }>;
 }
