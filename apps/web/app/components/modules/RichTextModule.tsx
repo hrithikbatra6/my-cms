@@ -4,7 +4,7 @@ interface RichTextConfig {
 
 export function RichTextModule({ config }: { config: RichTextConfig }) {
   return (
-    <div className="prose max-w-none p-4">
+    <div className="prose max-w-none p-4 text-black">
       <p>{config.content}</p>
     </div>
   )

@@ -15,3 +15,19 @@ export interface Page {
   parentId: string | null;
   status: 'DRAFT' | 'PUBLISHED';
 }
+
+export interface NavNode {
+  id: string
+  title: string
+  slug: string
+  position: number
+  status: string
+  isActive: boolean
+  isAncestor: boolean
+  children: NavNode[]
+}
+
+export interface BreadcrumbItem {
+  title: string
+  slug: string
+}

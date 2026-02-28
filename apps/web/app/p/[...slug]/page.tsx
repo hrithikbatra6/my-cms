@@ -4,36 +4,37 @@ import { PageRenderer } from '@/app/components/PageRenderer'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 
 interface PageProps {
-  params: Promise<{ slug: string }>
+  params: Promise<{ slug: string[] }>
 }
 
 async function getPage(slug: string, accessToken: string) {
   const res = await fetch(
     `http://localhost:3001/api/pages/${slug}`,
     {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
+      headers: { Authorization: `Bearer ${accessToken}` },
       cache: 'no-store',
     }
   )
-
   if (res.status === 404) return null
   if (res.status === 403) return 'forbidden'
   if (!res.ok) return null
-
   return res.json()
 }
 
 export default async function PageRoute({ params }: PageProps) {
   const { slug } = await params
+
+  // slug is now an array — join with / to reconstruct the full slug
+  // e.g. ['departments', 'hr'] → 'departments/hr'
+  const fullSlug = slug.join('/')
+
   const session = await getServerSession(authOptions)
 
   if (!session) {
     redirect('/login')
   }
 
-  const page = await getPage(slug, session!.user.accessToken)
+  const page = await getPage(fullSlug, session!.user.accessToken)
 
   if (!page) notFound()
 

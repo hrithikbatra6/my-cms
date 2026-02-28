@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { RichTextModule } from './RichTextModule'
+import { BreadcrumbModule } from '../BreadcrumbModule'
 
-// This is the master map — module type string → React component
-// Every new module type gets one entry here
-export const moduleRegistry: Record<string, React.ComponentType<{ config: any }>> = {
+export const moduleRegistry: Record<string, React.ComponentType<{ config: any; breadcrumbs?: any[] }>> = {
   RichText: RichTextModule,
+  Breadcrumb: BreadcrumbModule,
 }
