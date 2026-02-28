@@ -40,4 +40,5 @@ export declare class PagesService {
         moduleType: string;
         config: import("@prisma/client/runtime/library").JsonValue;
     }>;
+    reorderModule(pageId: string, moduleId: string, direction: 'up' | 'down'): Promise<void>;
 }

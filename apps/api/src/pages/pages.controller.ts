@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
@@ -29,6 +28,12 @@ export class PagesController {
       body.config,
       body.position
     )
+  }
+  
+  @Patch(':pageId/modules/reorder')
+  @Roles('admin')
+  reorderModules(@Param('pageId') pageId: string, @Body() body: any) {
+    return this.pagesService.reorderModule(pageId, body.moduleId, body.direction)
   }
 
   @Get('*')

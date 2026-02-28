@@ -29,6 +29,9 @@ let PagesController = class PagesController {
     addModule(pageId, body) {
         return this.pagesService.addModule(pageId, body.moduleType, body.config, body.position);
     }
+    reorderModules(pageId, body) {
+        return this.pagesService.reorderModule(pageId, body.moduleId, body.direction);
+    }
     getPage(req) {
         const slug = req.url.replace('/api/pages/', '').split('?')[0];
         return this.pagesService.getPageBySlug(slug, req.user.roles);
@@ -52,6 +55,15 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], PagesController.prototype, "addModule", null);
+__decorate([
+    (0, common_1.Patch)(':pageId/modules/reorder'),
+    (0, roles_decorator_1.Roles)('admin'),
+    __param(0, (0, common_1.Param)('pageId')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], PagesController.prototype, "reorderModules", null);
 __decorate([
     (0, common_1.Get)('*'),
     __param(0, (0, common_1.Request)()),

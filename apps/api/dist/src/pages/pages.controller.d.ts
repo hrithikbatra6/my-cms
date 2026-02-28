@@ -12,6 +12,7 @@ export declare class PagesController {
         moduleType: string;
         config: import("@prisma/client/runtime/library").JsonValue;
     }>;
+    reorderModules(pageId: string, body: any): Promise<void>;
     getPage(req: any): Promise<{
         id: string;
         title: string;

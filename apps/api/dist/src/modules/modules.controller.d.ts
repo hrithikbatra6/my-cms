@@ -11,4 +11,13 @@ export declare class ModulesController {
         createdAt: Date;
         updatedAt: Date;
     }>;
+    deleteModule(id: string): Promise<{
+        id: string;
+        pageId: string;
+        moduleType: string;
+        config: import("@prisma/client/runtime/library").JsonValue;
+        position: number;
+        createdAt: Date;
+        updatedAt: Date;
+    }>;
 }

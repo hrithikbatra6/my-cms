@@ -55,3 +55,39 @@ export async function updateModule(
 
   revalidatePath(`/p/${pageSlug}`)
 }
+export async function deleteModule(moduleId: string, pageSlug: string) {
+  const session = await getAdminSession()
+
+  const res = await fetch(`http://localhost:3001/api/modules/${moduleId}`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${session.user.accessToken}`,
+    },
+  })
+
+  if (!res.ok) throw new Error('Failed to delete module')
+
+  revalidatePath(`/p/${pageSlug}`)
+}
+
+export async function reorderModules(
+  pageId: string,
+  pageSlug: string,
+  moduleId: string,
+  direction: 'up' | 'down'
+) {
+  const session = await getAdminSession()
+
+  const res = await fetch(`http://localhost:3001/api/pages/${pageId}/modules/reorder`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${session.user.accessToken}`,
+    },
+    body: JSON.stringify({ moduleId, direction }),
+  })
+
+  if (!res.ok) throw new Error('Failed to reorder modules')
+
+  revalidatePath(`/p/${pageSlug}`)
+}
