@@ -143,4 +143,27 @@ export class PagesService {
         children: this.buildTree(pages, page.id, currentSlug, ancestorIds),
       }));
   }
+  async addModule(
+    pageId: string,
+    moduleType: string,
+    config: any,
+    position: number,
+  ) {
+    // Shift existing modules down to make room
+    await this.prisma.pageModule.updateMany({
+      where: { pageId, position: { gte: position } },
+      data: { position: { increment: 1 } },
+    });
+
+    return this.prisma.pageModule.create({
+      data: { pageId, moduleType, config, position },
+    });
+  }
+
+  async updateModule(moduleId: string, config: any) {
+    return this.prisma.pageModule.update({
+      where: { id: moduleId },
+      data: { config },
+    });
+  }
 }

@@ -3,6 +3,15 @@ export declare class PagesController {
     private pagesService;
     constructor(pagesService: PagesService);
     getTree(req: any, slug?: string): Promise<any[]>;
+    addModule(pageId: string, body: any): Promise<{
+        id: string;
+        position: number;
+        createdAt: Date;
+        updatedAt: Date;
+        pageId: string;
+        moduleType: string;
+        config: import("@prisma/client/runtime/library").JsonValue;
+    }>;
     getPage(req: any): Promise<{
         id: string;
         title: string;

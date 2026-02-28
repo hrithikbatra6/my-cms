@@ -121,6 +121,21 @@ let PagesService = class PagesService {
             children: this.buildTree(pages, page.id, currentSlug, ancestorIds),
         }));
     }
+    async addModule(pageId, moduleType, config, position) {
+        await this.prisma.pageModule.updateMany({
+            where: { pageId, position: { gte: position } },
+            data: { position: { increment: 1 } },
+        });
+        return this.prisma.pageModule.create({
+            data: { pageId, moduleType, config, position },
+        });
+    }
+    async updateModule(moduleId, config) {
+        return this.prisma.pageModule.update({
+            where: { id: moduleId },
+            data: { config },
+        });
+    }
 };
 exports.PagesService = PagesService;
 exports.PagesService = PagesService = __decorate([

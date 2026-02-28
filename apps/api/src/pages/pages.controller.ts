@@ -1,11 +1,14 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-import { Controller, Get, Query, UseGuards, Request } from '@nestjs/common'
+import { Controller, Get, Post, Patch, Query, Body, Param, UseGuards, Request } from '@nestjs/common'
 import { AuthGuard } from '@nestjs/passport'
 import { PagesService } from './pages.service'
 import { RolesGuard } from '../auth/roles/roles.guard'
+import { Roles } from '../auth/roles.decorator'
 
 @Controller('pages')
 @UseGuards(AuthGuard('jwt'), RolesGuard)
@@ -15,6 +18,17 @@ export class PagesController {
   @Get('tree')
   getTree(@Request() req, @Query('slug') slug?: string) {
     return this.pagesService.getPageTree(req.user.roles, slug)
+  }
+
+  @Post(':pageId/modules')
+  @Roles('admin')
+  addModule(@Param('pageId') pageId: string, @Body() body: any) {
+    return this.pagesService.addModule(
+      pageId,
+      body.moduleType,
+      body.config,
+      body.position
+    )
   }
 
   @Get('*')

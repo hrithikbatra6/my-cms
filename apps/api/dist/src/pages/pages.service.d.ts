@@ -22,4 +22,22 @@ export declare class PagesService {
     private buildBreadcrumbs;
     getPageTree(userRoles: string[], currentSlug?: string): Promise<any[]>;
     private buildTree;
+    addModule(pageId: string, moduleType: string, config: any, position: number): Promise<{
+        id: string;
+        position: number;
+        createdAt: Date;
+        updatedAt: Date;
+        pageId: string;
+        moduleType: string;
+        config: import("@prisma/client/runtime/library").JsonValue;
+    }>;
+    updateModule(moduleId: string, config: any): Promise<{
+        id: string;
+        position: number;
+        createdAt: Date;
+        updatedAt: Date;
+        pageId: string;
+        moduleType: string;
+        config: import("@prisma/client/runtime/library").JsonValue;
+    }>;
 }

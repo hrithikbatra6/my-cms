@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const passport_1 = require("@nestjs/passport");
 const pages_service_1 = require("./pages.service");
 const roles_guard_1 = require("../auth/roles/roles.guard");
+const roles_decorator_1 = require("../auth/roles.decorator");
 let PagesController = class PagesController {
     pagesService;
     constructor(pagesService) {
@@ -24,6 +25,9 @@ let PagesController = class PagesController {
     }
     getTree(req, slug) {
         return this.pagesService.getPageTree(req.user.roles, slug);
+    }
+    addModule(pageId, body) {
+        return this.pagesService.addModule(pageId, body.moduleType, body.config, body.position);
     }
     getPage(req) {
         const slug = req.url.replace('/api/pages/', '').split('?')[0];
@@ -39,6 +43,15 @@ __decorate([
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
 ], PagesController.prototype, "getTree", null);
+__decorate([
+    (0, common_1.Post)(':pageId/modules'),
+    (0, roles_decorator_1.Roles)('admin'),
+    __param(0, (0, common_1.Param)('pageId')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], PagesController.prototype, "addModule", null);
 __decorate([
     (0, common_1.Get)('*'),
     __param(0, (0, common_1.Request)()),

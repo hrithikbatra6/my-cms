@@ -23,16 +23,14 @@ async function getPage(slug: string, accessToken: string) {
 
 export default async function PageRoute({ params }: PageProps) {
   const { slug } = await params
-
-  // slug is now an array — join with / to reconstruct the full slug
-  // e.g. ['departments', 'hr'] → 'departments/hr'
   const fullSlug = slug.join('/')
 
   const session = await getServerSession(authOptions)
 
-  if (!session) {
-    redirect('/login')
-  }
+  if (!session) redirect('/login')
+
+  // Derive isAdmin server-side — never trust the client for this
+  const isAdmin = session.user.roles.includes('admin')
 
   const page = await getPage(fullSlug, session!.user.accessToken)
 
@@ -42,12 +40,10 @@ export default async function PageRoute({ params }: PageProps) {
     return (
       <div className="p-8 text-center">
         <h1 className="text-2xl font-bold text-red-600">Access Denied</h1>
-        <p className="text-gray-600 mt-2">
-          You do not have permission to view this page.
-        </p>
+        <p className="text-gray-600 mt-2">You do not have permission to view this page.</p>
       </div>
     )
   }
 
-  return <PageRenderer page={page} />
+  return <PageRenderer page={page} isAdmin={isAdmin} />
 }
