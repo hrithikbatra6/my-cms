@@ -3,6 +3,7 @@ import { BreadcrumbItem } from '@cms/shared-types'
 import { moduleRegistry } from './modules/registry'
 import { AdminModuleWrapper } from './admin/AdminModuleWrapper'
 import { AddModuleButton } from './admin/AddModuleButton'
+import { PageSettingsButton } from './admin/PageSettingsButton'
 
 interface Module {
   id: string
@@ -15,24 +16,48 @@ interface Page {
   id: string
   title: string
   slug: string
+  status: 'DRAFT' | 'PUBLISHED'
+  parentId: string | null
   breadcrumbs: BreadcrumbItem[]
   modules: Module[]
+}
+
+interface Role {
+  id: string
+  name: string
 }
 
 interface PageRendererProps {
   page: Page
   isAdmin: boolean
+  availableParents: { id: string; title: string; slug: string }[]
+  allRoles: Role[]
+  currentPageRoles: string[]
 }
 
-export function PageRenderer({ page, isAdmin }: PageRendererProps) {
+export function PageRenderer({
+  page,
+  isAdmin,
+  availableParents,
+  allRoles,
+  currentPageRoles,
+}: PageRendererProps) {
   return (
     <div>
       <div className="bg-white border-b px-6 py-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">{page.title}</h1>
         {isAdmin && (
-          <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded font-medium">
-            Admin Mode
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded font-medium">
+              Admin Mode
+            </span>
+            <PageSettingsButton
+              page={page}
+              availableParents={availableParents}
+              allRoles={allRoles}
+              currentPageRoles={currentPageRoles}
+            />
+          </div>
         )}
       </div>
 
@@ -52,8 +77,6 @@ export function PageRenderer({ page, isAdmin }: PageRendererProps) {
             />
           )
 
-          // Admin sees module wrapped with edit controls
-          // Regular users see the bare module
           if (isAdmin) {
             return (
               <AdminModuleWrapper
@@ -72,21 +95,14 @@ export function PageRenderer({ page, isAdmin }: PageRendererProps) {
           return <div key={module.id}>{rendered}</div>
         })}
 
-        {/* Add Module button — admin only, appears after all modules */}
         {isAdmin && (
-          <AddModuleButton pageId={page.id} pageSlug={page.slug} position={page.modules.length} />
+          <AddModuleButton
+            pageId={page.id}
+            pageSlug={page.slug}
+            position={page.modules.length}
+          />
         )}
       </div>
     </div>
   )
 }
-
-// Temporary placeholder — we build these properly in Part 3.2
-// function AddModuleButton({ pageId, pageSlug, position }: { pageId: string; pageSlug: string; position: number }) {
-//   return (
-//     <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
-//       <p className="text-gray-400 text-sm">+ Add Module (coming in Part 3.2)</p>
-//     </div>
-//   )
-// }
-

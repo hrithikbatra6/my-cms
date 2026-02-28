@@ -2,17 +2,38 @@ import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 import { SideNav } from '@/app/components/SideNav'
 import { SignOutButton } from '@/app/components/SignOutButton'
+import { CreatePageButton } from '@/app/components/admin/CreatePageButton'
+import Link from 'next/link'
 
 async function getNavTree(accessToken: string) {
-  const res = await fetch(
-    `http://localhost:3001/api/pages/tree`,
-    {
-      headers: { Authorization: `Bearer ${accessToken}` },
-      cache: 'no-store',
-    }
-  )
+  const res = await fetch('http://localhost:3001/api/pages/tree', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+    cache: 'no-store',
+  })
   if (!res.ok) return []
   return res.json()
+}
+
+async function getAllPages(accessToken: string) {
+  // Fetch flat tree for parent picker — admins need all pages
+  const res = await fetch('http://localhost:3001/api/pages/tree', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+    cache: 'no-store',
+  })
+  if (!res.ok) return []
+  const tree = await res.json()
+  // Flatten the tree into a flat list for the parent picker
+  return flattenTree(tree)
+}
+
+function flattenTree(nodes: any[]): any[] {
+  return nodes.reduce((acc: any[], node: any) => {
+    acc.push({ id: node.id, title: node.title, slug: node.slug })
+    if (node.children?.length) {
+      acc.push(...flattenTree(node.children))
+    }
+    return acc
+  }, [])
 }
 
 export default async function PagesLayout({
@@ -21,9 +42,12 @@ export default async function PagesLayout({
   children: React.ReactNode
 }) {
   const session = await getServerSession(authOptions)
-  const tree = session
-    ? await getNavTree(session.user.accessToken)
-    : []
+  const isAdmin = session?.user?.roles?.includes('admin') ?? false
+
+  const [tree, allPages] = await Promise.all([
+    session ? getNavTree(session.user.accessToken) : Promise.resolve([]),
+    isAdmin && session ? getAllPages(session.user.accessToken) : Promise.resolve([]),
+  ])
 
   return (
     <div className="flex min-h-screen">
@@ -35,7 +59,16 @@ export default async function PagesLayout({
         <div className="flex-1 overflow-y-auto">
           <SideNav tree={tree} />
         </div>
-        <div className="p-4 border-t border-gray-700">
+        <div className="p-4 border-t border-gray-700 space-y-2">
+          {isAdmin && (
+            <Link
+              href="/admin/users"
+              className="w-full text-left text-sm text-gray-400 hover:text-white transition-colors py-1 block"
+            >
+              ⚙ Admin Panel
+            </Link>
+          )}
+          {isAdmin && <CreatePageButton availableParents={allPages} />}
           <SignOutButton />
         </div>
       </aside>

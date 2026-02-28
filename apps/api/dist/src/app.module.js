@@ -13,12 +13,14 @@ const auth_module_1 = require("./auth/auth.module");
 const pages_module_1 = require("./pages/pages.module");
 const modules_controller_1 = require("./modules/modules.controller");
 const modules_service_1 = require("./modules/modules.service");
+const users_module_1 = require("./users/users.module");
+const roles_module_1 = require("./roles/roles.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
-        imports: [prisma_module_1.PrismaModule, auth_module_1.AuthModule, pages_module_1.PagesModule],
+        imports: [prisma_module_1.PrismaModule, auth_module_1.AuthModule, pages_module_1.PagesModule, users_module_1.UsersModule, roles_module_1.RolesModule],
         controllers: [modules_controller_1.ModulesController],
         providers: [modules_service_1.ModulesService],
     })

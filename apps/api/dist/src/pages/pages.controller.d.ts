@@ -1,4 +1,4 @@
-import { PagesService } from './pages.service';
+import { PagesService } from "./pages.service";
 export declare class PagesController {
     private pagesService;
     constructor(pagesService: PagesService);
@@ -52,6 +52,26 @@ export declare class PagesController {
         config: import("@prisma/client/runtime/library").JsonValue;
     }>;
     reorderModules(pageId: string, body: any): Promise<void>;
+    getPageRoles(pageId: string): Promise<({
+        role: {
+            id: string;
+            createdAt: Date;
+            name: string;
+        };
+    } & {
+        pageId: string;
+        roleId: string;
+    })[]>;
+    setPageRoles(pageId: string, body: any): Promise<({
+        role: {
+            id: string;
+            createdAt: Date;
+            name: string;
+        };
+    } & {
+        pageId: string;
+        roleId: string;
+    })[]>;
     getPage(req: any): Promise<{
         id: string;
         title: string;

@@ -207,9 +207,32 @@ let PagesService = class PagesService {
         });
     }
     async deletePage(pageId) {
-        return this.prisma.page.delete({
-            where: { id: pageId },
+        try {
+            return await this.prisma.page.delete({
+                where: { id: pageId }
+            });
+        }
+        catch (e) {
+            if (e?.code === 'P2025') {
+                throw new common_1.NotFoundException('Page not found or already deleted');
+            }
+            throw e;
+        }
+    }
+    async getPageRoles(pageId) {
+        return this.prisma.pageRole.findMany({
+            where: { pageId },
+            include: { role: true }
         });
+    }
+    async setPageRoles(pageId, roleIds) {
+        await this.prisma.$transaction([
+            this.prisma.pageRole.deleteMany({ where: { pageId } }),
+            this.prisma.pageRole.createMany({
+                data: roleIds.map(roleId => ({ pageId, roleId }))
+            })
+        ]);
+        return this.getPageRoles(pageId);
     }
 };
 exports.PagesService = PagesService;

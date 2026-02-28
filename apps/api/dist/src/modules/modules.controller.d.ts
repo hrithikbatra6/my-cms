@@ -4,20 +4,20 @@ export declare class ModulesController {
     constructor(modulesService: ModulesService);
     updateModule(id: string, body: any): Promise<{
         id: string;
-        pageId: string;
-        moduleType: string;
-        config: import("@prisma/client/runtime/library").JsonValue;
-        position: number;
         createdAt: Date;
         updatedAt: Date;
+        position: number;
+        moduleType: string;
+        config: import("@prisma/client/runtime/library").JsonValue;
+        pageId: string;
     }>;
     deleteModule(id: string): Promise<{
         id: string;
-        pageId: string;
-        moduleType: string;
-        config: import("@prisma/client/runtime/library").JsonValue;
-        position: number;
         createdAt: Date;
         updatedAt: Date;
+        position: number;
+        moduleType: string;
+        config: import("@prisma/client/runtime/library").JsonValue;
+        pageId: string;
     }>;
 }

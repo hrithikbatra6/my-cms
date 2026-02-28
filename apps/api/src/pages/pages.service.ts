@@ -270,10 +270,33 @@ export class PagesService {
   }
 
   async deletePage(pageId: string) {
-    // Prisma cascades deletion to PageModules and PageRoles
-    // via onDelete: Cascade in schema
-    return this.prisma.page.delete({
-      where: { id: pageId },
-    });
+    try {
+      return await this.prisma.page.delete({
+        where: { id: pageId }
+      })
+    } catch (e: any) {
+      if (e?.code === 'P2025') {
+        throw new NotFoundException('Page not found or already deleted')
+      }
+      throw e
+    }
+  }
+
+  async getPageRoles(pageId: string) {
+    return this.prisma.pageRole.findMany({
+      where: { pageId },
+      include: { role: true }
+    })
+  }
+
+  async setPageRoles(pageId: string, roleIds: string[]) {
+    await this.prisma.$transaction([
+      this.prisma.pageRole.deleteMany({ where: { pageId } }),
+      this.prisma.pageRole.createMany({
+        data: roleIds.map(roleId => ({ pageId, roleId }))
+      })
+    ])
+
+    return this.getPageRoles(pageId)
   }
 }

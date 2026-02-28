@@ -92,4 +92,24 @@ export declare class PagesService {
         createdAt: Date;
         updatedAt: Date;
     }>;
+    getPageRoles(pageId: string): Promise<({
+        role: {
+            id: string;
+            createdAt: Date;
+            name: string;
+        };
+    } & {
+        pageId: string;
+        roleId: string;
+    })[]>;
+    setPageRoles(pageId: string, roleIds: string[]): Promise<({
+        role: {
+            id: string;
+            createdAt: Date;
+            name: string;
+        };
+    } & {
+        pageId: string;
+        roleId: string;
+    })[]>;
 }
