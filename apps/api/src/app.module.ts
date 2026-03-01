@@ -10,6 +10,8 @@ import { RolesModule } from './roles/roles.module'
 import { AuditModule } from './audit/audit.module'
 import { SearchModule } from './search/search.module'
 import { MediaModule } from './media/media.module'
+import { NotificationsModule } from './notifications/notifications.module';
+import { AnalyticsModule } from './analytics/analytics.module';
 
 @Module({
   imports: [
@@ -26,6 +28,8 @@ import { MediaModule } from './media/media.module'
     AuditModule,
     SearchModule,
     MediaModule,
+    NotificationsModule,
+    AnalyticsModule,
   ],
 })
 export class AppModule {}

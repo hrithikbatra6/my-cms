@@ -24,6 +24,9 @@ model User {
   updatedAt DateTime   @updatedAt
   auditLogs AuditLog[]
   mediaFiles   MediaFile[]
+  createdNotifications Notification[]  @relation("NotificationCreator")
+  notificationReads    NotificationRead[]
+  pageViews PageView[]
 }
 
 model Role {
@@ -77,6 +80,8 @@ model Page {
   createdBy  String
   createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt
+
+  views PageView[]
 }
 
 enum PageStatus {
@@ -144,4 +149,41 @@ model MediaFile {
   uploadedBy   String
   createdAt    DateTime @default(now())
   user         User     @relation(fields: [uploadedBy], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  title     String
+  message   String
+  type      String   @default("info")
+  link      String?
+  roleIds   String[] 
+  createdBy String
+  createdAt DateTime @default(now())
+  creator   User     @relation("NotificationCreator", fields: [createdBy], references: [id])
+  reads     NotificationRead[]
+}
+
+model NotificationRead {
+  id             String       @id @default(cuid())
+  notificationId String
+  userId         String
+  readAt         DateTime     @default(now())
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([notificationId, userId])
+}
+
+model PageView {
+  id        String   @id @default(cuid())
+  pageId    String
+  userId    String
+  createdAt DateTime @default(now())
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([pageId])
+  @@index([userId])
+  @@index([createdAt])
 }

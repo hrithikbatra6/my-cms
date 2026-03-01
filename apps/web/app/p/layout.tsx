@@ -5,6 +5,7 @@ import { SignOutButton } from '@/app/components/SignOutButton'
 import { CreatePageButton } from '@/app/components/admin/CreatePageButton'
 import Link from 'next/link'
 import { SearchBar } from '../components/SearchBar'
+import { NotificationBell } from '@/app/components/NotificationBell'
 
 async function getNavTree(accessToken: string) {
   const res = await fetch('http://localhost:3001/api/pages/tree', {
@@ -27,6 +28,17 @@ async function getAllPages(accessToken: string) {
   return flattenTree(tree)
 }
 
+async function getUnreadCount(accessToken: string) {
+  const res = await fetch('http://localhost:3001/api/notifications/unread-count', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+    cache: 'no-store',
+  })
+  if (!res.ok) return 0
+  const data = await res.json()
+  return data.count
+}
+
+
 function flattenTree(nodes: any[]): any[] {
   return nodes.reduce((acc: any[], node: any) => {
     acc.push({ id: node.id, title: node.title, slug: node.slug })
@@ -45,9 +57,10 @@ export default async function PagesLayout({
   const session = await getServerSession(authOptions)
   const isAdmin = session?.user?.roles?.includes('admin') ?? false
 
-  const [tree, allPages] = await Promise.all([
+  const [tree, allPages, unreadCount] = await Promise.all([
     session ? getNavTree(session.user.accessToken) : Promise.resolve([]),
     isAdmin && session ? getAllPages(session.user.accessToken) : Promise.resolve([]),
+    session ? getUnreadCount(session.user.accessToken) : Promise.resolve(0),
   ])
 
   return (
@@ -64,17 +77,25 @@ export default async function PagesLayout({
         <div className="flex-1 overflow-y-auto">
           <SideNav tree={tree} />
         </div>
-        <div className="p-4 border-t border-gray-700 space-y-2">
-          {isAdmin && (
-            <Link
-              href="/admin/users"
-              className="w-full text-left text-sm text-gray-400 hover:text-white transition-colors py-1 block"
-            >
-              ⚙ Admin Panel
-            </Link>
-          )}
-          {isAdmin && <CreatePageButton availableParents={allPages} />}
-          <SignOutButton />
+        <div className="p-4 border-t border-gray-700 space-y-2 overflow-visible relative">
+          <div className="flex items-center justify-between overflow-visible">
+            <div className="flex-1 space-y-2">
+              {isAdmin && <CreatePageButton availableParents={allPages} />}
+              {isAdmin && (
+                <Link
+                  href="/admin/users"
+                  className="w-full text-left text-sm text-gray-400 hover:text-white transition-colors py-1 block"
+                >
+                  ⚙ Admin Panel
+                </Link>
+              )}
+              <SignOutButton />
+            </div>
+            <NotificationBell
+              initialCount={unreadCount}
+              isAdmin={isAdmin}
+            />
+          </div>
         </div>
       </aside>
       <main className="flex-1 bg-gray-50 overflow-auto">

@@ -19,6 +19,8 @@ const roles_module_1 = require("./roles/roles.module");
 const audit_module_1 = require("./audit/audit.module");
 const search_module_1 = require("./search/search.module");
 const media_module_1 = require("./media/media.module");
+const notifications_module_1 = require("./notifications/notifications.module");
+const analytics_module_1 = require("./analytics/analytics.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -38,6 +40,8 @@ exports.AppModule = AppModule = __decorate([
             audit_module_1.AuditModule,
             search_module_1.SearchModule,
             media_module_1.MediaModule,
+            notifications_module_1.NotificationsModule,
+            analytics_module_1.AnalyticsModule,
         ],
     })
 ], AppModule);
