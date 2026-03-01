@@ -11,25 +11,44 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AppController = void 0;
 const common_1 = require("@nestjs/common");
-const app_service_1 = require("./app.service");
+const passport_1 = require("@nestjs/passport");
+const roles_guard_1 = require("./auth/roles/roles.guard");
+const roles_decorator_1 = require("./auth/roles.decorator");
+const email_service_1 = require("./email/email.service");
 let AppController = class AppController {
-    appService;
-    constructor(appService) {
-        this.appService = appService;
+    emailService;
+    constructor(emailService) {
+        this.emailService = emailService;
     }
-    getHello() {
-        return this.appService.getHello();
+    health() {
+        return { status: 'ok' };
+    }
+    async testEmail() {
+        const connected = await this.emailService.verifyConnection();
+        if (!connected) {
+            return { success: false, error: 'SMTP connection failed — check your .env config' };
+        }
+        const sent = await this.emailService.sendEmail(process.env.SMTP_USER, 'CMS Email Test', '<h1>It works!</h1><p>SMTP email infrastructure is ready.</p>');
+        return { success: sent };
     }
 };
 exports.AppController = AppController;
 __decorate([
-    (0, common_1.Get)(),
+    (0, common_1.Get)('health'),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
-    __metadata("design:returntype", String)
-], AppController.prototype, "getHello", null);
+    __metadata("design:returntype", void 0)
+], AppController.prototype, "health", null);
+__decorate([
+    (0, common_1.Post)('test-email'),
+    (0, common_1.UseGuards)((0, passport_1.AuthGuard)('jwt'), roles_guard_1.RolesGuard),
+    (0, roles_decorator_1.Roles)('admin'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], AppController.prototype, "testEmail", null);
 exports.AppController = AppController = __decorate([
     (0, common_1.Controller)(),
-    __metadata("design:paramtypes", [app_service_1.AppService])
+    __metadata("design:paramtypes", [email_service_1.EmailService])
 ], AppController);
 //# sourceMappingURL=app.controller.js.map

@@ -1,6 +1,15 @@
-import { AppService } from './app.service';
+import { EmailService } from './email/email.service';
 export declare class AppController {
-    private readonly appService;
-    constructor(appService: AppService);
-    getHello(): string;
+    private emailService;
+    constructor(emailService: EmailService);
+    health(): {
+        status: string;
+    };
+    testEmail(): Promise<{
+        success: boolean;
+        error: string;
+    } | {
+        success: boolean;
+        error?: undefined;
+    }>;
 }

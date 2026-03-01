@@ -21,6 +21,8 @@ const search_module_1 = require("./search/search.module");
 const media_module_1 = require("./media/media.module");
 const notifications_module_1 = require("./notifications/notifications.module");
 const analytics_module_1 = require("./analytics/analytics.module");
+const email_module_1 = require("./email/email.module");
+const app_controller_1 = require("./app.controller");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -42,7 +44,9 @@ exports.AppModule = AppModule = __decorate([
             media_module_1.MediaModule,
             notifications_module_1.NotificationsModule,
             analytics_module_1.AnalyticsModule,
+            email_module_1.EmailModule,
         ],
+        controllers: [app_controller_1.AppController],
     })
 ], AppModule);
 //# sourceMappingURL=app.module.js.map

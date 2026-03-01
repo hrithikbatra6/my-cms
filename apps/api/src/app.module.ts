@@ -12,6 +12,8 @@ import { SearchModule } from './search/search.module'
 import { MediaModule } from './media/media.module'
 import { NotificationsModule } from './notifications/notifications.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { EmailModule } from './email/email.module';
+import { AppController } from './app.controller'
 
 @Module({
   imports: [
@@ -30,6 +32,8 @@ import { AnalyticsModule } from './analytics/analytics.module';
     MediaModule,
     NotificationsModule,
     AnalyticsModule,
+    EmailModule,
   ],
+  controllers: [AppController],
 })
 export class AppModule {}
