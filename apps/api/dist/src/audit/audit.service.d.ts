@@ -12,12 +12,12 @@ export declare class AuditService {
     constructor(prisma: PrismaService);
     log(data: LogEntryData): Promise<{
         id: string;
+        createdAt: Date;
+        userId: string;
         action: string;
         entityType: string;
         entityId: string;
         metadata: import("@prisma/client/runtime/library").JsonValue | null;
-        createdAt: Date;
-        userId: string;
     }>;
     findAll(filters?: {
         action?: string;
@@ -32,12 +32,12 @@ export declare class AuditService {
         };
     } & {
         id: string;
+        createdAt: Date;
+        userId: string;
         action: string;
         entityType: string;
         entityId: string;
         metadata: import("@prisma/client/runtime/library").JsonValue | null;
-        createdAt: Date;
-        userId: string;
     })[]>;
     findByEntity(entityType: string, entityId: string): Promise<({
         user: {
@@ -47,11 +47,11 @@ export declare class AuditService {
         };
     } & {
         id: string;
+        createdAt: Date;
+        userId: string;
         action: string;
         entityType: string;
         entityId: string;
         metadata: import("@prisma/client/runtime/library").JsonValue | null;
-        createdAt: Date;
-        userId: string;
     })[]>;
 }

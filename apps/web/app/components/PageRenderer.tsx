@@ -1,9 +1,10 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { BreadcrumbItem } from '@cms/shared-types'
 import { moduleRegistry } from './modules/registry'
 import { AdminModuleWrapper } from './admin/AdminModuleWrapper'
 import { AddModuleButton } from './admin/AddModuleButton'
 import { PageSettingsButton } from './admin/PageSettingsButton'
+import { PageActivityPanel } from './admin/PageActivityPanel'
+import { DraftBanner } from './DraftBanner'
 
 interface Module {
   id: string
@@ -42,10 +43,31 @@ export function PageRenderer({
   allRoles,
   currentPageRoles,
 }: PageRendererProps) {
+  const isDraft = page.status === 'DRAFT'
+
   return (
-    <div>
-      <div className="bg-white border-b px-6 py-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">{page.title}</h1>
+    <div className="flex flex-col min-h-screen">
+      {/* Draft banner — shown to admins when page is draft */}
+      {isAdmin && isDraft && (
+        <DraftBanner
+          pageId={page.id}
+          pageSlug={page.slug}
+          currentSlug={page.slug}
+        />
+      )}
+
+      {/* Page header */}
+      <div className={`bg-white border-b px-6 py-4 flex items-center justify-between ${
+        isDraft && isAdmin ? 'opacity-75' : ''
+      }`}>
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-bold text-gray-900">{page.title}</h1>
+          {isAdmin && isDraft && (
+            <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded font-medium border border-yellow-200">
+              DRAFT
+            </span>
+          )}
+        </div>
         {isAdmin && (
           <div className="flex items-center gap-2">
             <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded font-medium">
@@ -61,7 +83,8 @@ export function PageRenderer({
         )}
       </div>
 
-      <div className="space-y-4 p-6">
+      {/* Module content — slightly muted when draft */}
+      <div className={`flex-1 space-y-4 p-6 ${isDraft && isAdmin ? 'opacity-80' : ''}`}>
         {page.modules.map((module, index) => {
           const ModuleComponent = moduleRegistry[module.moduleType]
 
@@ -103,6 +126,13 @@ export function PageRenderer({
           />
         )}
       </div>
+
+      {isAdmin && (
+        <PageActivityPanel
+          pageId={page.id}
+          moduleIds={page.modules.map(m => m.id)}
+        />
+      )}
     </div>
   )
 }

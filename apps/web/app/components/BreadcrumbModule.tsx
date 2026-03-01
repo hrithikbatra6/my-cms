@@ -9,13 +9,14 @@ interface BreadcrumbConfig {
 interface BreadcrumbModuleProps {
   config: BreadcrumbConfig
   breadcrumbs?: BreadcrumbItem[]
+  className?: string
 }
 
-export function BreadcrumbModule({ breadcrumbs = [] }: BreadcrumbModuleProps) {
+export function BreadcrumbModule({ breadcrumbs = [], className = "" }: BreadcrumbModuleProps) {
   if (breadcrumbs.length === 0) return null
 
   return (
-    <nav className="flex items-center gap-1 text-sm text-gray-500 px-6 py-3 bg-white border-b">
+    <nav className={`${className ? className : 'flex items-center gap-1 text-sm text-gray-500 px-6 py-3 bg-white border-b'}`}>
       {breadcrumbs.map((crumb, index) => {
         const isLast = index === breadcrumbs.length - 1
         return (

@@ -31,6 +31,7 @@ let PagesService = class PagesService {
         this.auditService = auditService;
     }
     async getPageBySlug(slug, userRoles) {
+        const isAdmin = userRoles.includes("admin");
         const page = await this.prisma.page.findUnique({
             where: { slug },
             include: {
@@ -43,10 +44,12 @@ let PagesService = class PagesService {
         });
         if (!page)
             throw new common_1.NotFoundException(`Page "${slug}" not found`);
+        if (page.status === "DRAFT" && !isAdmin) {
+            throw new common_1.NotFoundException(`Page "${slug}" not found`);
+        }
         const pageRoleNames = page.roles.map((pr) => pr.role.name);
-        const isAdmin = userRoles.includes("admin");
         if (pageRoleNames.length > 0 && !isAdmin) {
-            const hasAccess = pageRoleNames.some((role) => userRoles.includes(role));
+            const hasAccess = pageRoleNames.some((r) => userRoles.includes(r));
             if (!hasAccess)
                 throw new common_1.ForbiddenException("You do not have access to this page");
         }
@@ -56,7 +59,7 @@ let PagesService = class PagesService {
             const moduleRoleNames = module.roles.map((mr) => mr.role.name);
             if (moduleRoleNames.length === 0)
                 return true;
-            return moduleRoleNames.some((role) => userRoles.includes(role));
+            return moduleRoleNames.some((r) => userRoles.includes(r));
         });
         const breadcrumbs = await this.buildBreadcrumbs(page.id);
         return {
@@ -90,13 +93,13 @@ let PagesService = class PagesService {
         return crumbs;
     }
     async getPageTree(userRoles, currentSlug) {
-        const isAdmin = userRoles.includes("admin");
+        const isAdmin = userRoles.includes('admin');
         const pages = await this.prisma.page.findMany({
-            where: isAdmin ? {} : { status: "PUBLISHED" },
-            include: {
-                roles: { include: { role: true } },
-            },
-            orderBy: { position: "asc" },
+            where: isAdmin
+                ? {}
+                : { status: 'PUBLISHED' },
+            include: { roles: { include: { role: true } } },
+            orderBy: { position: 'asc' }
         });
         const accessiblePages = pages.filter((page) => {
             if (isAdmin)

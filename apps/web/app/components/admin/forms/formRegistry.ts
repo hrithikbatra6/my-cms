@@ -1,16 +1,15 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { RichTextForm } from '../RichTextForm'
+import { ImageModuleForm } from './ImageModuleForm'
 
-// Maps module type → its config form component
 export const formRegistry: Record<string, React.ComponentType<any>> = {
   RichText: RichTextForm,
+  Image: ImageModuleForm,
 }
 
-// Human-readable labels for the Add Module picker
 export const moduleTypeLabels: Record<string, string> = {
   RichText: 'Rich Text',
   Breadcrumb: 'Breadcrumb',
+  Image: 'Image',
 }
 
-// Module types that don't need a config form (auto-configured)
 export const noConfigModules = ['Breadcrumb']

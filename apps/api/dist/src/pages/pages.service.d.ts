@@ -27,21 +27,21 @@ export declare class PagesService {
     private buildTree;
     addModule(pageId: string, moduleType: string, config: any, position: number, userId: string): Promise<{
         id: string;
-        position: number;
         createdAt: Date;
         updatedAt: Date;
-        pageId: string;
+        position: number;
         moduleType: string;
         config: import("@prisma/client/runtime/library").JsonValue;
+        pageId: string;
     }>;
     updateModule(moduleId: string, config: any): Promise<{
         id: string;
-        position: number;
         createdAt: Date;
         updatedAt: Date;
-        pageId: string;
+        position: number;
         moduleType: string;
         config: import("@prisma/client/runtime/library").JsonValue;
+        pageId: string;
     }>;
     reorderModule(pageId: string, moduleId: string, direction: "up" | "down", userId: string): Promise<void>;
     createPage(data: {
@@ -52,6 +52,8 @@ export declare class PagesService {
         createdBy: string;
     }): Promise<{
         id: string;
+        createdAt: Date;
+        updatedAt: Date;
         slug: string;
         title: string;
         status: import("@prisma/client").$Enums.PageStatus;
@@ -60,11 +62,11 @@ export declare class PagesService {
         position: number;
         parentId: string | null;
         createdBy: string;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     updatePage(pageId: string, data: any, userId: string): Promise<{
         id: string;
+        createdAt: Date;
+        updatedAt: Date;
         slug: string;
         title: string;
         status: import("@prisma/client").$Enums.PageStatus;
@@ -73,11 +75,11 @@ export declare class PagesService {
         position: number;
         parentId: string | null;
         createdBy: string;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     deletePage(pageId: string, userId: string): Promise<{
         id: string;
+        createdAt: Date;
+        updatedAt: Date;
         slug: string;
         title: string;
         status: import("@prisma/client").$Enums.PageStatus;
@@ -86,27 +88,25 @@ export declare class PagesService {
         position: number;
         parentId: string | null;
         createdBy: string;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     getPageRoles(pageId: string): Promise<({
         role: {
             id: string;
-            createdAt: Date;
             name: string;
+            createdAt: Date;
         };
     } & {
-        pageId: string;
         roleId: string;
+        pageId: string;
     })[]>;
     setPageRoles(pageId: string, roleIds: string[], userId: string): Promise<({
         role: {
             id: string;
-            createdAt: Date;
             name: string;
+            createdAt: Date;
         };
     } & {
-        pageId: string;
         roleId: string;
+        pageId: string;
     })[]>;
 }

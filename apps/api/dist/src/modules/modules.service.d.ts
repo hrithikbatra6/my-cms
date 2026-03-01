@@ -6,20 +6,20 @@ export declare class ModulesService {
     constructor(prisma: PrismaService, auditService: AuditService);
     updateModule(moduleId: string, config: any, userId: string): Promise<{
         id: string;
-        pageId: string;
-        moduleType: string;
-        config: import("@prisma/client/runtime/library").JsonValue;
-        position: number;
         createdAt: Date;
         updatedAt: Date;
+        position: number;
+        moduleType: string;
+        config: import("@prisma/client/runtime/library").JsonValue;
+        pageId: string;
     }>;
     deleteModule(moduleId: string, userId: string): Promise<{
         id: string;
-        pageId: string;
-        moduleType: string;
-        config: import("@prisma/client/runtime/library").JsonValue;
-        position: number;
         createdAt: Date;
         updatedAt: Date;
+        position: number;
+        moduleType: string;
+        config: import("@prisma/client/runtime/library").JsonValue;
+        pageId: string;
     }>;
 }

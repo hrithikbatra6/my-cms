@@ -116,7 +116,7 @@ export function PageForm({
           id="parent"
           value={parentId}
           onChange={e => handleParentChange(e.target.value)}
-          className="w-full border border-gray-300 rounded px-3 py-2 text-sm bg-white"
+          className="w-full border border-gray-300 rounded px-3 py-2 text-sm bg-white text-black"
         >
           <option value="">None (root page)</option>
           {availableParents.map(page => (

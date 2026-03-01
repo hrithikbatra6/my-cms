@@ -23,6 +23,7 @@ model User {
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   auditLogs AuditLog[]
+  mediaFiles   MediaFile[]
 }
 
 model Role {
@@ -131,4 +132,16 @@ model AuditLog {
   metadata   Json?
   createdAt  DateTime @default(now())
   user       User     @relation(fields: [userId], references: [id])
+}
+
+model MediaFile {
+  id           String   @id @default(cuid())
+  filename     String
+  originalName String
+  mimeType     String
+  size         Int
+  url          String
+  uploadedBy   String
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [uploadedBy], references: [id])
 }

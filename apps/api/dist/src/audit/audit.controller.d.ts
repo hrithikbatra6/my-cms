@@ -5,31 +5,31 @@ export declare class AuditController {
     findAll(action?: string, userId?: string, entityType?: string, limit?: string): Promise<({
         user: {
             id: string;
-            email: string;
             name: string;
+            email: string;
         };
     } & {
-        action: string;
-        userId: string;
-        entityType: string;
         id: string;
+        createdAt: Date;
+        userId: string;
+        action: string;
+        entityType: string;
         entityId: string;
         metadata: import("@prisma/client/runtime/library").JsonValue | null;
-        createdAt: Date;
     })[]>;
     findByEntity(type: string, id: string): Promise<({
         user: {
             id: string;
-            email: string;
             name: string;
+            email: string;
         };
     } & {
-        action: string;
-        userId: string;
-        entityType: string;
         id: string;
+        createdAt: Date;
+        userId: string;
+        action: string;
+        entityType: string;
         entityId: string;
         metadata: import("@prisma/client/runtime/library").JsonValue | null;
-        createdAt: Date;
     })[]>;
 }

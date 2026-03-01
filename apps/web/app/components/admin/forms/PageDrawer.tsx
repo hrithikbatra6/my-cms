@@ -111,7 +111,7 @@ export function PageDrawer({
           </SheetTitle>
         </SheetHeader>
 
-        <div className="mt-6 space-y-6">
+        <div className="px-5 mt-6 space-y-6">
           {/* Page metadata form */}
           <PageForm
             mode={mode}

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 
 import { useState } from 'react'
@@ -71,14 +70,14 @@ export function ModuleDrawer({
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="w-[400px] sm:w-[540px] overflow-y-auto">
+      <SheetContent className="w-100 sm:w-135 overflow-y-auto">
         <SheetHeader>
           <SheetTitle>
             {mode === 'add' ? 'Add Module' : `Edit ${initialModuleType} Module`}
           </SheetTitle>
         </SheetHeader>
 
-        <div className="mt-6 space-y-6">
+        <div className="px-5 mt-6 space-y-6">
           {/* Module type selector — only shown in add mode */}
           {mode === 'add' && (
             <div className="space-y-2">

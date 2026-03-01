@@ -10,11 +10,11 @@ function NavItem({ node, depth = 0 }: { node: NavNode; depth?: number }) {
   const currentSlug = pathname.replace('/p/', '')
 
   const isActive = node.slug === currentSlug
-  const isAncestor = pathname.startsWith(`/p/${node.slug}/`) || 
+  const isAncestor = pathname.startsWith(`/p/${node.slug}/`) ||
                      currentSlug.startsWith(`${node.slug}/`)
   const hasChildren = node.children.length > 0
+  const isDraft = node.status === 'DRAFT'
 
-  // Expand if this node is active or an ancestor of the active node
   const [isOpen, setIsOpen] = useState(isActive || isAncestor)
 
   const indent = depth * 12
@@ -31,8 +31,13 @@ function NavItem({ node, depth = 0 }: { node: NavNode; depth?: number }) {
         }`}
         style={{ paddingLeft: `${16 + indent}px` }}
       >
-        <Link href={`/p/${node.slug}`} className="flex-1">
-          {node.title}
+        <Link href={`/p/${node.slug}`} className="flex-1 flex items-center gap-2">
+          <span className={isDraft ? 'opacity-60 italic' : ''}>{node.title}</span>
+          {isDraft && (
+            <span className="text-xs bg-yellow-500 text-yellow-900 px-1 rounded font-mono opacity-80">
+              draft
+            </span>
+          )}
         </Link>
         {hasChildren && (
           <button

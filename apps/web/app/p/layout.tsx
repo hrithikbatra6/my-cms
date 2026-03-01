@@ -4,6 +4,7 @@ import { SideNav } from '@/app/components/SideNav'
 import { SignOutButton } from '@/app/components/SignOutButton'
 import { CreatePageButton } from '@/app/components/admin/CreatePageButton'
 import Link from 'next/link'
+import { SearchBar } from '../components/SearchBar'
 
 async function getNavTree(accessToken: string) {
   const res = await fetch('http://localhost:3001/api/pages/tree', {
@@ -55,6 +56,10 @@ export default async function PagesLayout({
         <div className="p-4 border-b border-gray-700">
           <h1 className="text-lg font-bold">CMS Portal</h1>
           <p className="text-xs text-gray-400 mt-1">{session?.user?.name}</p>
+        </div>
+        {/* Search */}
+        <div className="border-b border-gray-700">
+          <SearchBar />
         </div>
         <div className="flex-1 overflow-y-auto">
           <SideNav tree={tree} />

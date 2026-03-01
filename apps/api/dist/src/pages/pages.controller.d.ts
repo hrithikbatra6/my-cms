@@ -5,62 +5,62 @@ export declare class PagesController {
     getTree(req: any, slug?: string): Promise<any[]>;
     createPage(req: any, body: any): Promise<{
         id: string;
-        title: string;
+        createdAt: Date;
+        updatedAt: Date;
         slug: string;
+        title: string;
         status: import("@prisma/client").$Enums.PageStatus;
         publishAt: Date | null;
         isTemplate: boolean;
         position: number;
         parentId: string | null;
         createdBy: string;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     updatePage(id: string, body: any, req: any): Promise<{
         id: string;
-        title: string;
+        createdAt: Date;
+        updatedAt: Date;
         slug: string;
+        title: string;
         status: import("@prisma/client").$Enums.PageStatus;
         publishAt: Date | null;
         isTemplate: boolean;
         position: number;
         parentId: string | null;
         createdBy: string;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     deletePage(id: string, req: any): Promise<{
         id: string;
-        title: string;
+        createdAt: Date;
+        updatedAt: Date;
         slug: string;
+        title: string;
         status: import("@prisma/client").$Enums.PageStatus;
         publishAt: Date | null;
         isTemplate: boolean;
         position: number;
         parentId: string | null;
         createdBy: string;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     addModule(pageId: string, body: any, req: any): Promise<{
         id: string;
-        position: number;
         createdAt: Date;
         updatedAt: Date;
-        pageId: string;
+        position: number;
         moduleType: string;
         config: import("@prisma/client/runtime/library").JsonValue;
+        pageId: string;
     }>;
     reorderModules(pageId: string, body: any, req: any): Promise<void>;
     setPageRoles(pageId: string, body: any, req: any): Promise<({
         role: {
             id: string;
-            createdAt: Date;
             name: string;
+            createdAt: Date;
         };
     } & {
-        pageId: string;
         roleId: string;
+        pageId: string;
     })[]>;
     getPage(req: any): Promise<{
         id: string;

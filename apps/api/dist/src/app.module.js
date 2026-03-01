@@ -8,23 +8,37 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AppModule = void 0;
 const common_1 = require("@nestjs/common");
+const serve_static_1 = require("@nestjs/serve-static");
+const path_1 = require("path");
 const prisma_module_1 = require("./prisma/prisma.module");
 const auth_module_1 = require("./auth/auth.module");
 const pages_module_1 = require("./pages/pages.module");
 const modules_module_1 = require("./modules/modules.module");
-const modules_controller_1 = require("./modules/modules.controller");
-const modules_service_1 = require("./modules/modules.service");
 const users_module_1 = require("./users/users.module");
 const roles_module_1 = require("./roles/roles.module");
 const audit_module_1 = require("./audit/audit.module");
+const search_module_1 = require("./search/search.module");
+const media_module_1 = require("./media/media.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
-        imports: [prisma_module_1.PrismaModule, auth_module_1.AuthModule, pages_module_1.PagesModule, modules_module_1.ModulesModule, users_module_1.UsersModule, roles_module_1.RolesModule, audit_module_1.AuditModule],
-        controllers: [modules_controller_1.ModulesController],
-        providers: [modules_service_1.ModulesService],
+        imports: [
+            serve_static_1.ServeStaticModule.forRoot({
+                rootPath: (0, path_1.join)(__dirname, '..', '..', 'uploads'),
+                serveRoot: '/uploads',
+            }),
+            prisma_module_1.PrismaModule,
+            auth_module_1.AuthModule,
+            pages_module_1.PagesModule,
+            modules_module_1.ModulesModule,
+            users_module_1.UsersModule,
+            roles_module_1.RolesModule,
+            audit_module_1.AuditModule,
+            search_module_1.SearchModule,
+            media_module_1.MediaModule,
+        ],
     })
 ], AppModule);
 //# sourceMappingURL=app.module.js.map

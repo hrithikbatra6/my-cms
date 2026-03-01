@@ -1,8 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import {
   Injectable,
   NotFoundException,
@@ -33,6 +28,8 @@ export class PagesService {
   ) {}
 
   async getPageBySlug(slug: string, userRoles: string[]) {
+    const isAdmin = userRoles.includes("admin");
+
     const page = await this.prisma.page.findUnique({
       where: { slug },
       include: {
@@ -46,11 +43,14 @@ export class PagesService {
 
     if (!page) throw new NotFoundException(`Page "${slug}" not found`);
 
-    const pageRoleNames = page.roles.map((pr) => pr.role.name);
-    const isAdmin = userRoles.includes("admin");
+    // Non-admins cannot see draft pages
+    if (page.status === "DRAFT" && !isAdmin) {
+      throw new NotFoundException(`Page "${slug}" not found`);
+    }
 
+    const pageRoleNames = page.roles.map((pr) => pr.role.name);
     if (pageRoleNames.length > 0 && !isAdmin) {
-      const hasAccess = pageRoleNames.some((role) => userRoles.includes(role));
+      const hasAccess = pageRoleNames.some((r) => userRoles.includes(r));
       if (!hasAccess)
         throw new ForbiddenException("You do not have access to this page");
     }
@@ -59,10 +59,9 @@ export class PagesService {
       if (isAdmin) return true;
       const moduleRoleNames = module.roles.map((mr) => mr.role.name);
       if (moduleRoleNames.length === 0) return true;
-      return moduleRoleNames.some((role) => userRoles.includes(role));
+      return moduleRoleNames.some((r) => userRoles.includes(r));
     });
 
-    // Build breadcrumb by walking up parentId chain
     const breadcrumbs = await this.buildBreadcrumbs(page.id);
 
     return {
@@ -105,15 +104,15 @@ export class PagesService {
   }
 
   async getPageTree(userRoles: string[], currentSlug?: string) {
-    const isAdmin = userRoles.includes("admin");
+    const isAdmin = userRoles.includes('admin')
 
     const pages = await this.prisma.page.findMany({
-      where: isAdmin ? {} : { status: "PUBLISHED" },
-      include: {
-        roles: { include: { role: true } },
-      },
-      orderBy: { position: "asc" },
-    });
+      where: isAdmin
+        ? {}  // Admins see all pages including drafts
+        : { status: 'PUBLISHED' },
+      include: { roles: { include: { role: true } } },
+      orderBy: { position: 'asc' }
+    })
 
     // Filter by role access
     const accessiblePages = pages.filter((page) => {
