@@ -18,7 +18,7 @@ export function PageViewTracker({ pageId, accessToken }: PageViewTrackerProps) {
       },
       body: JSON.stringify({ pageId }),
     }).catch(() => {
-      // Silently ignore tracking failures
+      // Silently ignore tracking failuresff
     })
   }, [pageId])
 

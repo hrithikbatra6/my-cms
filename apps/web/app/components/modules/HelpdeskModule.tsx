@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable @typescript-eslint/no-empty-object-type */
 "use client";
 
@@ -355,7 +356,7 @@ function TicketList({
                   </span>
                 </div>
               </div>
-              <span className="text-xs font-bold text-gray-500 flex-shrink-0">
+              <span className="text-xs font-bold text-gray-500 shrink-0">
                 P{ticket.priority}
               </span>
             </div>
