@@ -9,17 +9,17 @@ export declare class ModulesService {
         createdAt: Date;
         updatedAt: Date;
         position: number;
+        pageId: string;
         moduleType: string;
         config: import("@prisma/client/runtime/library").JsonValue;
-        pageId: string;
     }>;
     deleteModule(moduleId: string, userId: string): Promise<{
         id: string;
         createdAt: Date;
         updatedAt: Date;
         position: number;
+        pageId: string;
         moduleType: string;
         config: import("@prisma/client/runtime/library").JsonValue;
-        pageId: string;
     }>;
 }

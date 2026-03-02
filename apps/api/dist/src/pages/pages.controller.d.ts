@@ -47,9 +47,9 @@ export declare class PagesController {
         createdAt: Date;
         updatedAt: Date;
         position: number;
+        pageId: string;
         moduleType: string;
         config: import("@prisma/client/runtime/library").JsonValue;
-        pageId: string;
     }>;
     reorderModules(pageId: string, body: any, req: any): Promise<void>;
     setPageRoles(pageId: string, body: any, req: any): Promise<({

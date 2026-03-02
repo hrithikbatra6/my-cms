@@ -4,9 +4,9 @@ export declare class UsersController {
     constructor(usersService: UsersService);
     findAll(): Promise<{
         id: string;
+        email: string;
         name: string;
         createdAt: Date;
-        email: string;
         roles: ({
             role: {
                 id: string;
@@ -14,15 +14,15 @@ export declare class UsersController {
                 createdAt: Date;
             };
         } & {
-            roleId: string;
             userId: string;
+            roleId: string;
         })[];
     }[]>;
     createUser(body: any, req: any): Promise<{
         id: string;
+        email: string;
         name: string;
         createdAt: Date;
-        email: string;
         roles: ({
             role: {
                 id: string;
@@ -30,14 +30,14 @@ export declare class UsersController {
                 createdAt: Date;
             };
         } & {
-            roleId: string;
             userId: string;
+            roleId: string;
         })[];
     }>;
     updateRoles(id: string, body: any, req: any): Promise<{
         id: string;
-        name: string;
         email: string;
+        name: string;
         roles: ({
             role: {
                 id: string;
@@ -45,8 +45,8 @@ export declare class UsersController {
                 createdAt: Date;
             };
         } & {
-            roleId: string;
             userId: string;
+            roleId: string;
         })[];
     } | null>;
     deleteUser(id: string, req: any): Promise<void>;

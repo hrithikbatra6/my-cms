@@ -6,9 +6,9 @@ export declare class UsersService {
     constructor(prisma: PrismaService, auditService: AuditService);
     findAll(): Promise<{
         id: string;
+        email: string;
         name: string;
         createdAt: Date;
-        email: string;
         roles: ({
             role: {
                 id: string;
@@ -16,8 +16,8 @@ export declare class UsersService {
                 createdAt: Date;
             };
         } & {
-            roleId: string;
             userId: string;
+            roleId: string;
         })[];
     }[]>;
     createUser(data: {
@@ -28,9 +28,9 @@ export declare class UsersService {
         actorId: string;
     }): Promise<{
         id: string;
+        email: string;
         name: string;
         createdAt: Date;
-        email: string;
         roles: ({
             role: {
                 id: string;
@@ -38,14 +38,14 @@ export declare class UsersService {
                 createdAt: Date;
             };
         } & {
-            roleId: string;
             userId: string;
+            roleId: string;
         })[];
     }>;
     updateUserRoles(userId: string, roleIds: string[], actorId: string): Promise<{
         id: string;
-        name: string;
         email: string;
+        name: string;
         roles: ({
             role: {
                 id: string;
@@ -53,8 +53,8 @@ export declare class UsersService {
                 createdAt: Date;
             };
         } & {
-            roleId: string;
             userId: string;
+            roleId: string;
         })[];
     } | null>;
     deleteUser(userId: string, actorId: string): Promise<void>;

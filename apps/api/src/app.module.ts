@@ -14,6 +14,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { EmailModule } from './email/email.module';
 import { AppController } from './app.controller'
+import { HelpdeskModule } from './helpdesk/helpdesk.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { AppController } from './app.controller'
     NotificationsModule,
     AnalyticsModule,
     EmailModule,
+    HelpdeskModule,
   ],
   controllers: [AppController],
 })

@@ -23,6 +23,7 @@ const notifications_module_1 = require("./notifications/notifications.module");
 const analytics_module_1 = require("./analytics/analytics.module");
 const email_module_1 = require("./email/email.module");
 const app_controller_1 = require("./app.controller");
+const helpdesk_module_1 = require("./helpdesk/helpdesk.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -45,6 +46,7 @@ exports.AppModule = AppModule = __decorate([
             notifications_module_1.NotificationsModule,
             analytics_module_1.AnalyticsModule,
             email_module_1.EmailModule,
+            helpdesk_module_1.HelpdeskModule,
         ],
         controllers: [app_controller_1.AppController],
     })

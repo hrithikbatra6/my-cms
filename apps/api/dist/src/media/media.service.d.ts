@@ -17,8 +17,8 @@ export declare class MediaService {
     findAll(): Promise<({
         user: {
             id: string;
-            name: string;
             email: string;
+            name: string;
         };
     } & {
         id: string;

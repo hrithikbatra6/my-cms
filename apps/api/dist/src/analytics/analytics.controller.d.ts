@@ -5,16 +5,16 @@ export declare class AnalyticsController {
     recordView(body: any, req: any): Promise<{
         id: string;
         createdAt: Date;
-        pageId: string;
         userId: string;
+        pageId: string;
     } | null>;
     getTopPages(limit?: string, days?: string): Promise<{
         pageId: string;
         views: number;
         page: {
             id: string;
-            title: string;
             slug: string;
+            title: string;
             status: import("@prisma/client").$Enums.PageStatus;
         } | null;
     }[]>;
@@ -27,18 +27,18 @@ export declare class AnalyticsController {
         views: number;
         user: {
             id: string;
+            email: string;
             name: string;
             roles: ({
                 role: {
                     id: string;
-                    createdAt: Date;
                     name: string;
+                    createdAt: Date;
                 };
             } & {
                 userId: string;
                 roleId: string;
             })[];
-            email: string;
         } | null;
     }[]>;
     getSummaryStats(): Promise<{

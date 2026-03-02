@@ -13,6 +13,7 @@ export const moduleTypeLabels: Record<string, string> = {
   Breadcrumb:   'Breadcrumb',
   Image:        'Image',
   Announcement: 'Announcement',
+  Helpdesk:     'Helpdesk',
 }
 
-export const noConfigModules = ['Breadcrumb']
+export const noConfigModules = ['Breadcrumb', 'Helpdesk']

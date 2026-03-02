@@ -5,8 +5,8 @@ export declare class AuditController {
     findAll(action?: string, userId?: string, entityType?: string, limit?: string): Promise<({
         user: {
             id: string;
-            name: string;
             email: string;
+            name: string;
         };
     } & {
         id: string;
@@ -20,8 +20,8 @@ export declare class AuditController {
     findByEntity(type: string, id: string): Promise<({
         user: {
             id: string;
-            name: string;
             email: string;
+            name: string;
         };
     } & {
         id: string;

@@ -5,8 +5,8 @@ export declare class MediaController {
     findAll(): Promise<({
         user: {
             id: string;
-            name: string;
             email: string;
+            name: string;
         };
     } & {
         id: string;

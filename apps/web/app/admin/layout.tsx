@@ -58,6 +58,12 @@ export default async function AdminLayout({
           >
             Analytics
           </Link>
+          <Link
+            href="/admin/helpdesk"
+            className="flex items-center px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 hover:text-white transition-colors mt-1"
+          >
+            Helpdesk
+          </Link>
         </nav>
         <div className="p-4 border-t border-gray-700">
           <SignOutButton />

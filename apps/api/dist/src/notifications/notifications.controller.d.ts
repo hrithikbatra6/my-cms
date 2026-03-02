@@ -37,10 +37,10 @@ export declare class NotificationsController {
         createdAt: Date;
         title: string;
         createdBy: string;
-        link: string | null;
         roleIds: string[];
         type: string;
         message: string;
+        link: string | null;
     }, never, import("@prisma/client/runtime/library").DefaultArgs>;
     findAll(): import("@prisma/client").Prisma.PrismaPromise<({
         _count: {
@@ -55,19 +55,19 @@ export declare class NotificationsController {
         createdAt: Date;
         title: string;
         createdBy: string;
-        link: string | null;
         roleIds: string[];
         type: string;
         message: string;
+        link: string | null;
     })[]>;
     delete(id: string): Promise<{
         id: string;
         createdAt: Date;
         title: string;
         createdBy: string;
-        link: string | null;
         roleIds: string[];
         type: string;
         message: string;
+        link: string | null;
     }>;
 }

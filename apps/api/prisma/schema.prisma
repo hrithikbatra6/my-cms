@@ -27,6 +27,10 @@ model User {
   createdNotifications Notification[]  @relation("NotificationCreator")
   notificationReads    NotificationRead[]
   pageViews PageView[]
+  submittedTickets    HelpdeskTicket[]       @relation("TicketSubmitter")
+  assignedTickets     HelpdeskTicket[]       @relation("TicketAssignee")
+  additionalTickets   TicketAdditionalUser[]
+  ticketEvents        TicketEvent[]
 }
 
 model Role {
@@ -186,4 +190,75 @@ model PageView {
   @@index([pageId])
   @@index([userId])
   @@index([createdAt])
+}
+
+model TicketType {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  tickets   HelpdeskTicket[]
+}
+
+model TicketDepartment {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  tickets   HelpdeskTicket[]
+}
+
+model HelpdeskTicket {
+  id              String   @id @default(cuid())
+  ticketNumber    Int      @unique @default(autoincrement())
+  typeId          String
+  departmentId    String
+  serviceLocation String
+  priority        Int      @default(5)
+  computerName    String?
+  message         String
+  privateMessage  String?
+  status          String   @default("New")
+  submittedById   String
+  assignedToId    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  type            TicketType       @relation(fields: [typeId], references: [id])
+  department      TicketDepartment @relation(fields: [departmentId], references: [id])
+  submittedBy     User             @relation("TicketSubmitter", fields: [submittedById], references: [id])
+  assignedTo      User?            @relation("TicketAssignee", fields: [assignedToId], references: [id])
+  additionalUsers TicketAdditionalUser[]
+  events          TicketEvent[]
+
+  @@index([status])
+  @@index([submittedById])
+  @@index([assignedToId])
+  @@index([createdAt])
+  @@index([ticketNumber])
+}
+
+model TicketAdditionalUser {
+  id       String         @id @default(cuid())
+  ticketId String
+  userId   String
+  ticket   HelpdeskTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([ticketId, userId])
+}
+
+model TicketEvent {
+  id              String         @id @default(cuid())
+  ticketId        String
+  description     String
+  status          String         @default("New")
+  minutes         Int            @default(0)
+  userId          String
+  isSystemGenerated Boolean      @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  ticket          HelpdeskTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  user            User           @relation(fields: [userId], references: [id])
+
+  @@index([ticketId])
 }

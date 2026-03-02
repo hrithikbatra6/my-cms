@@ -30,18 +30,18 @@ export declare class PagesService {
         createdAt: Date;
         updatedAt: Date;
         position: number;
+        pageId: string;
         moduleType: string;
         config: import("@prisma/client/runtime/library").JsonValue;
-        pageId: string;
     }>;
     updateModule(moduleId: string, config: any): Promise<{
         id: string;
         createdAt: Date;
         updatedAt: Date;
         position: number;
+        pageId: string;
         moduleType: string;
         config: import("@prisma/client/runtime/library").JsonValue;
-        pageId: string;
     }>;
     reorderModule(pageId: string, moduleId: string, direction: "up" | "down", userId: string): Promise<void>;
     createPage(data: {

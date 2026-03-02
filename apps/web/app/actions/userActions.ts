@@ -4,9 +4,14 @@ import { revalidatePath } from 'next/cache'
 import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 
-async function getAdminSession() {
+async function getSession() {
   const session = await getServerSession(authOptions)
   if (!session) throw new Error('Not authenticated')
+  return session
+}
+
+async function getAdminSession() {
+  const session = await getSession()
   if (!session.user.roles.includes('admin')) throw new Error('Not authorized')
   return session
 }
@@ -88,5 +93,25 @@ export async function createRole(name: string) {
   }
 
   revalidatePath('/admin/users')
+  return res.json()
+}
+
+export async function fetchAllUsersForHelpdesk() {
+  const session = await getSession() // now resolves correctly
+  const res = await fetch('http://localhost:3001/api/users/directory', {
+    headers: { Authorization: `Bearer ${session.user.accessToken}` },
+    cache: 'no-store',
+  })
+  if (!res.ok) return []
+  return res.json()
+}
+
+export async function fetchUsers() {
+  const session = await getAdminSession()
+  const res = await fetch('http://localhost:3001/api/users', {
+    headers: { Authorization: `Bearer ${session.user.accessToken}` },
+    cache: 'no-store',
+  })
+  if (!res.ok) return []
   return res.json()
 }

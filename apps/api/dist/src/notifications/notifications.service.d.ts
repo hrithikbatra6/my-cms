@@ -19,10 +19,10 @@ export declare class NotificationsService {
         createdAt: Date;
         title: string;
         createdBy: string;
-        link: string | null;
         roleIds: string[];
         type: string;
         message: string;
+        link: string | null;
     }, never, import("@prisma/client/runtime/library").DefaultArgs>;
     findForUser(userId: string, userRoles: string[]): Promise<{
         id: string;
@@ -54,10 +54,10 @@ export declare class NotificationsService {
         createdAt: Date;
         title: string;
         createdBy: string;
-        link: string | null;
         roleIds: string[];
         type: string;
         message: string;
+        link: string | null;
     }>;
     findAll(): import("@prisma/client").Prisma.PrismaPromise<({
         _count: {
@@ -72,9 +72,9 @@ export declare class NotificationsService {
         createdAt: Date;
         title: string;
         createdBy: string;
-        link: string | null;
         roleIds: string[];
         type: string;
         message: string;
+        link: string | null;
     })[]>;
 }

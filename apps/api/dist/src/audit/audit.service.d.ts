@@ -27,8 +27,8 @@ export declare class AuditService {
     }): Promise<({
         user: {
             id: string;
-            name: string;
             email: string;
+            name: string;
         };
     } & {
         id: string;
@@ -42,8 +42,8 @@ export declare class AuditService {
     findByEntity(entityType: string, entityId: string): Promise<({
         user: {
             id: string;
-            name: string;
             email: string;
+            name: string;
         };
     } & {
         id: string;
