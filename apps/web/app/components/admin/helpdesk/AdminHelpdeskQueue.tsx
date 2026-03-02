@@ -377,13 +377,13 @@ export function AdminHelpdeskQueue({
               </div>
 
               {/* Events */}
-              {selectedTicket.events.length > 0 && (
+              {(selectedTicket.events?.length ?? 0) > 0 && (
                 <div>
                   <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-3">
-                    Events ({selectedTicket.events.length})
+                    Events ({selectedTicket.events?.length ?? 0})
                   </p>
                   <div className="space-y-2">
-                    {selectedTicket.events.map((event: any) => (
+                    {(selectedTicket.events ?? []).map((event: any) => (
                       <div
                         key={event.id}
                         className={`rounded-lg p-3 text-sm ${

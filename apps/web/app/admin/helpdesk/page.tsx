@@ -5,14 +5,14 @@ import { AdminHelpdeskQueue } from '@/app/components/admin/helpdesk/AdminHelpdes
 async function fetchAll(accessToken: string) {
   const base = 'http://localhost:3001/api/helpdesk'
   const h = { Authorization: `Bearer ${accessToken}` }
-
-  const [tickets, types, departments, itStaff] = await Promise.all([
+  const [ticketData, types, departments, itStaff] = await Promise.all([
     fetch(base,                  { headers: h, cache: 'no-store' }).then(r => r.json()),
     fetch(`${base}/types`,       { headers: h, cache: 'no-store' }).then(r => r.json()),
     fetch(`${base}/departments`, { headers: h, cache: 'no-store' }).then(r => r.json()),
     fetch(`${base}/it-staff`,    { headers: h, cache: 'no-store' }).then(r => r.json()),
   ])
 
+  const tickets = Array.isArray(ticketData) ? ticketData : (ticketData.tickets ?? [])
   return { tickets, types, departments, itStaff }
 }
 
