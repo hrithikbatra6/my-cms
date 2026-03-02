@@ -179,7 +179,7 @@ export function NotificationBell({ initialCount, isAdmin }: NotificationBellProp
                 } ${!notification.isRead ? 'cursor-pointer hover:brightness-95' : 'opacity-60'}`}
               >
                 <div className="flex items-start gap-2">
-                  <span className="text-sm mt-0.5 flex-shrink-0">
+                  <span className="text-sm mt-0.5 shrink-0">
                     {TYPE_ICONS[notification.type] || TYPE_ICONS.info}
                   </span>
                   <div className="flex-1 min-w-0">
@@ -187,7 +187,7 @@ export function NotificationBell({ initialCount, isAdmin }: NotificationBellProp
                       <p className={`text-sm ${!notification.isRead ? 'font-semibold text-gray-900' : 'font-medium text-gray-600'}`}>
                         {notification.title}
                       </p>
-                      <span className="text-xs text-gray-400 flex-shrink-0">
+                      <span className="text-xs text-gray-400 shrink-0">
                         {timeAgo(notification.createdAt)}
                       </span>
                     </div>
@@ -201,7 +201,7 @@ export function NotificationBell({ initialCount, isAdmin }: NotificationBellProp
                     )}
                   </div>
                   {!notification.isRead && (
-                    <div className="w-2 h-2 rounded-full bg-blue-500 flex-shrink-0 mt-1.5" />
+                    <div className="w-2 h-2 rounded-full bg-blue-500 shrink-0 mt-1.5" />
                   )}
                 </div>
               </div>

@@ -18,7 +18,7 @@ import {
   updateTicketEvent,
   deleteTicketEvent,
 } from "@/app/actions/helpdeskActions";
-import { fetchUsers } from "@/app/actions/userActions";
+import { fetchAllUsersForHelpdesk } from "@/app/actions/userActions";
 
 interface HelpdeskModuleProps {
   config: {};
@@ -1394,7 +1394,7 @@ export function HelpdeskModule({ config }: HelpdeskModuleProps) {
         fetchTicketTypes(),
         fetchTicketDepartments(),
         fetchITStaff(),
-        fetchUsers(),
+        fetchAllUsersForHelpdesk(),
       ]);
       setTypes(Array.isArray(ty) ? ty : []);
       setDepartments(Array.isArray(d) ? d : []);
