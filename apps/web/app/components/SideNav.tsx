@@ -1,22 +1,20 @@
 'use client'
-
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { NavNode } from '@cms/shared-types'
 import { useState } from 'react'
+import { useEditMode } from '@/app/context/EditModeContext'
 
 function NavItem({ node, depth = 0 }: { node: NavNode; depth?: number }) {
   const pathname = usePathname()
   const currentSlug = pathname.replace('/p/', '')
-
   const isActive = node.slug === currentSlug
-  const isAncestor = pathname.startsWith(`/p/${node.slug}/`) ||
-                     currentSlug.startsWith(`${node.slug}/`)
+  const isAncestor =
+    pathname.startsWith(`/p/${node.slug}/`) ||
+    currentSlug.startsWith(`${node.slug}/`)
   const hasChildren = node.children.length > 0
   const isDraft = node.status === 'DRAFT'
-
   const [isOpen, setIsOpen] = useState(isActive || isAncestor)
-
   const indent = depth * 12
 
   return (
@@ -49,7 +47,6 @@ function NavItem({ node, depth = 0 }: { node: NavNode; depth?: number }) {
           </button>
         )}
       </div>
-
       {hasChildren && isOpen && (
         <div>
           {node.children.map(child => (
@@ -61,16 +58,54 @@ function NavItem({ node, depth = 0 }: { node: NavNode; depth?: number }) {
   )
 }
 
-export function SideNav({ tree }: { tree: NavNode[] }) {
+export function SideNav({ tree, isAdmin }: { tree: NavNode[]; isAdmin?: boolean }) {
+  const { editMode, toggleEditMode } = useEditMode()
+
   if (!tree.length) {
     return <p className="text-gray-500 text-sm p-4">No pages available.</p>
   }
 
   return (
-    <nav className="py-4">
-      {tree.map(node => (
-        <NavItem key={node.id} node={node} depth={0} />
-      ))}
+    <nav className="py-4 flex flex-col h-full">
+      {/* Nav tree */}
+      <div className="flex-1">
+        {tree.map(node => (
+          <NavItem key={node.id} node={node} depth={0} />
+        ))}
+      </div>
+
+      {/* Edit Mode toggle — admin only, pinned to bottom */}
+      {isAdmin && (
+        <div className="px-3 py-3 border-t border-gray-700 mt-4">
+          <button
+            onClick={toggleEditMode}
+            className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+              editMode
+                ? 'bg-blue-600 text-white hover:bg-blue-700'
+                : 'bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white'
+            }`}
+          >
+            <span>Edit Mode</span>
+            {/* Toggle pill */}
+            {/* <span
+              className={`relative w-8 h-4 rounded-full transition-colors shrink-0 ${
+                editMode ? 'bg-blue-400' : 'bg-gray-500'
+              }`}
+            > */}
+            <span
+              className={`relative w-8 h-4 rounded-full transition-colors shrink-0 ${
+                editMode ? 'bg-blue-400' : 'bg-gray-500'
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 left-0.5 w-3 h-3 bg-white rounded-full shadow transition-all ${
+                  editMode ? 'left-4' : 'left-0.5'
+                }`}
+              />
+            </span>
+          </button>
+        </div>
+      )}
     </nav>
   )
 }

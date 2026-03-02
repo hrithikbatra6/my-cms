@@ -1,3 +1,4 @@
+'use client'
 import { BreadcrumbItem } from '@cms/shared-types'
 import { moduleRegistry } from './modules/registry'
 import { AdminModuleWrapper } from './admin/AdminModuleWrapper'
@@ -5,6 +6,7 @@ import { AddModuleButton } from './admin/AddModuleButton'
 import { PageSettingsButton } from './admin/PageSettingsButton'
 import { PageActivityPanel } from './admin/PageActivityPanel'
 import { DraftBanner } from './DraftBanner'
+import { useEditMode } from '../context/EditModeContext'
 
 interface Module {
   id: string
@@ -44,10 +46,11 @@ export function PageRenderer({
   currentPageRoles,
 }: PageRendererProps) {
   const isDraft = page.status === 'DRAFT'
+  const { editMode } = useEditMode()
 
   return (
     <div className="flex flex-col min-h-screen">
-      {/* Draft banner — shown to admins when page is draft */}
+      {/* Draft banner — always shown to admins regardless of edit mode */}
       {isAdmin && isDraft && (
         <DraftBanner
           pageId={page.id}
@@ -68,10 +71,12 @@ export function PageRenderer({
             </span>
           )}
         </div>
-        {isAdmin && (
+
+        {/* Page settings — edit mode only */}
+        {isAdmin && editMode && (
           <div className="flex items-center gap-2">
             <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded font-medium">
-              Admin Mode
+              Edit Mode
             </span>
             <PageSettingsButton
               page={page}
@@ -83,11 +88,10 @@ export function PageRenderer({
         )}
       </div>
 
-      {/* Module content — slightly muted when draft */}
+      {/* Module content */}
       <div className={`flex-1 space-y-4 p-6 ${isDraft && isAdmin ? 'opacity-80' : ''}`}>
         {page.modules.map((module, index) => {
           const ModuleComponent = moduleRegistry[module.moduleType]
-
           if (!ModuleComponent) {
             console.warn(`No component found for module type: ${module.moduleType}`)
             return null
@@ -100,7 +104,8 @@ export function PageRenderer({
             />
           )
 
-          if (isAdmin) {
+          // Wrap with admin controls only when edit mode is on
+          if (isAdmin && editMode) {
             return (
               <AdminModuleWrapper
                 key={module.id}
@@ -118,7 +123,8 @@ export function PageRenderer({
           return <div key={module.id}>{rendered}</div>
         })}
 
-        {isAdmin && (
+        {/* Add module button — edit mode only */}
+        {isAdmin && editMode && (
           <AddModuleButton
             pageId={page.id}
             pageSlug={page.slug}
@@ -127,7 +133,8 @@ export function PageRenderer({
         )}
       </div>
 
-      {isAdmin && (
+      {/* Activity panel — edit mode only */}
+      {isAdmin && editMode && (
         <PageActivityPanel
           pageId={page.id}
           moduleIds={page.modules.map(m => m.id)}
